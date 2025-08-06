@@ -1,0 +1,161 @@
+---
+title: "Multiple Logistic Regression"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Load Necessary Libraries 
+
+```{r}
+library(tidyverse)
+library(car)
+```
+
+
+# MLR 
+
+The model for log odds is:
+
+$$ logit(P(Y=1)) = \alpha + \beta_1*x_1 + \beta_2*x_2 + ... + \beta_p*x_p $$
+
+# Relevel()
+
+A function to change which variable is the indicator is relevel(). 
+
+It allows he user to define which indicator to omit. (defualt is teh first for R, the last for SAS)
+
+
+
+# Horseshoe Crab Example 
+
+## Data and Data Cleaning
+
+```{r}
+horseshoe_crab_data <- 
+  read.table(
+    'https://users.stat.ufl.edu/~aa/cat/data/Crabs.dat', header = T
+  )
+
+horseshoe_crab_data <- 
+  horseshoe_crab_data %>%
+  mutate(across(c(color, spine, y), as.factor))
+```
+
+## Modeling 
+
+Default
+
+```{r}
+crab_model <- 
+  horseshoe_crab_data %>% 
+  glm(y~width+color,family=binomial,data=.)
+
+summary(crab_model)
+```
+With relevel() = 4
+
+```{r}
+crab_model <- 
+  horseshoe_crab_data %>% 
+  glm(y~width+relevel(color,4),family=binomial(link = 'logit'),data=.)
+
+summary(crab_model)
+```
+## Model Comparison 
+
+Width + Color Model
+
+```{r}
+crab_model <- 
+  horseshoe_crab_data %>% 
+  glm(y~width+color,family=binomial,data=.)
+
+summary(crab_model)
+```
+Width Only Model 
+
+```{r}
+crab_width_model <- 
+  horseshoe_crab_data %>% 
+  glm(y~width,family=binomial,data=.)
+
+summary(crab_width_model)
+```
+### Likelihood Ratio Test for Model Comparison
+
+```{r}
+# LR Test Statistic
+x_wc <- 225.76 - 187.46
+
+x_w <- 225.76 - 194.45  
+
+# df
+df_wc <- 172-168
+df_w <- 172-171
+
+
+# p value
+pchisq((x_wc-x_w), (df_wc-df_w), lower.tail = F)
+
+```
+Since the p-value > 0.05, we conclude that there isn’t a significant difference.
+
+However, since the p-value is so close to 0.05, and the prior discussion noticed the estimated probabilities are quite different from dark colored crabs, we might consider leaving color in as a factor
+
+## Alternative Model Comparison
+
+```{r}
+Anova(crab_model)
+```
+# Classification Tables
+
+```{r}
+crab_model
+
+predicted<-as.numeric(fitted(crab_model)>0.5)
+xtabs(~horseshoe_crab_data$y+predicted)
+```
+# ROC Curve
+
+```{r}
+library(pROC)
+
+rocplot<-
+  roc(y~fitted(crab_model),data=horseshoe_crab_data)
+
+plot.roc(rocplot,legacy.axes=TRUE)
+```
+
+The area under the ROC curve (AUC) is identical to the value of a measure of the predictive power called the concordance index. 
+
+Consider all pairs of observations (i,j) such that yi = 1 and yj = 0.
+
+The concordance index c estimates the probability that they predictions and outcomes are concordant, which means that the observation with the larger y also has the larger $\hat{\pi}$.
+
+## Area Under Curve (AUC)
+
+```{r}
+auc(rocplot)
+
+```
+You ideally want the AUC to be as close to 1 as possible. This crab_model is fine enough. 
+
+# In Class Exercise (Crab Weight)
+
+## Model 
+
+```{r}
+crab_weight_model <- 
+  horseshoe_crab_data %>% 
+  glm(y~weight, family = binomial, data = .)
+
+summary(crab_weight_model)
+
+rocplot<-
+  roc(y~fitted(crab_weight_model),data=horseshoe_crab_data)
+
+plot.roc(rocplot,legacy.axes=TRUE)
+
+auc(rocplot)
+```
+

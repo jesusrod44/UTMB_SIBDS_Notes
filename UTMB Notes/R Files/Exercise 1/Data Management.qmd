@@ -1,0 +1,234 @@
+---
+title: "Data Management : 6/13/2025"
+format: html
+editor: visual
+---
+
+```{r, echo = F, message = F, warning = F, output = F}
+#| label: Load Necessary Libraries
+library(tidyverse)
+library(Hmisc)
+```
+
+```{r, message = F, warning = F}
+#| label: Loading in Data
+patient_data <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/patient_pt1_dm.csv")
+
+head(patient_data)
+```
+
+```{r}
+# row 3 column 2
+patient_data[3,2]
+# rows 2 and 4 of columns age
+patient_data[c(2,4), "age"]
+# all rows of column 'pain'
+patient_data[,'pain']
+# subsetting with $ creates a numberic vector, which itself can be subset
+patient_data$age[2:3]
+```
+
+Display only the first 6 rows of age and pain for patients over 60
+
+```{r}
+# Base R
+head(patient_data[patient_data$age>60, c('age','pain')], 6)
+
+# Tidyverse
+
+patient_data %>% 
+  # display only the age and pain columns
+  select(age, pain) %>% 
+  # display only patients that are over 60 years old
+  filter(age > 60) %>% 
+  # display only the first 6 rows 
+  slice_head(n = 6)
+```
+
+```{r}
+# specifying arguments by name
+seq(from=1, to=5, by=1)
+seq(from=1, to=5, by=0.5)
+# specifying arguments by position
+seq(10, 0, -2)
+```
+
+Summary of Data
+
+```{r}
+summary(patient_data)
+```
+
+Describe the Data
+
+```{r}
+describe(patient_data)
+```
+
+Data Cleaning
+
+```{r}
+# change all impossible age values to NA
+# assume all adults in this dataset
+patient_data$age[patient_data$age<18|patient_data$age>120] <- NA
+# remember to use quotes for character variables
+patient_data$sex[patient_data$sex == "12.2"] <- NA
+```
+
+```{r}
+patient_data[patient_data==-99] <- NA
+patient_data[patient_data==-98] <- NA
+patient_data[patient_data=="not assessed"] <- NA
+```
+
+Complete Cases
+
+```{r}
+# which cases are complete
+complete.cases(patient_data)
+# number of complete cases
+sum(complete.cases(patient_data))
+# create a dataset of complete cases
+complete_cases_patient <- patient_data[complete.cases(patient_data),]
+```
+
+Subset to rows where sex == 'male' and pain \>= 7. Select age, sex, and pain
+
+```{r}
+# Base R
+patient_data[c(patient_data$sex == 'male' & patient_data$pain>=7),c('age','sex','pain')]
+
+# Tidyverse
+patient_data %>% 
+  filter(sex == 'male') %>% 
+  filter(pain >= 7) %>% 
+  select(age, sex, pain)
+```
+
+# Data Management with dplyr
+
+Subset females with pain greater than or equal to 9
+
+```{r}
+
+females_with_pain_g_or_eq_9 <- patient_data %>% 
+  filter(sex == 'female', pain >=9)
+
+dfhp <- filter(patient_data, sex=="female", pain>=9)
+dfhp
+```
+
+```{r}
+# select those not in UCLA, who are either younger than 40 or older than 60
+filter(patient_data, hospital!="UCLA", age<40 | age>60)
+
+```
+
+```{r}
+# select 4 variables
+d_small <- select(patient_data, hospid, docid, age, cancerstage)
+head(d_small, n=3)
+```
+
+```{r}
+# get hospital variables
+dhosp <- select(patient_data, starts_with("hosp"))
+names(dhosp)
+# get "test1" and "test2" variables using num_range
+tests <- select(patient_data, num_range("test", 1:2))
+names(tests)
+```
+
+```{r}
+# put the two test vars first while renaming them,
+# then everything else
+tests_first <- select(patient_data, t1=test1, t2=test2, everything())
+names(tests_first)
+```
+
+```{r}
+# sort, with males before females, then by age, youngest first
+arrange(patient_data, desc(sex), age)
+```
+
+# Transforming Variables
+
+```{r}
+d <- mutate(d,
+agecat = cut(age, breaks=c(30,40,50,60,70,120)),
+highpain = pain > mean(pain))
+table(d$agecat, d$highpain)
+```
+
+```{r}
+# group_by creates a grouped_df (grouped data frame) class structure
+by_doc <- group_by(d, docid)
+class(by_doc)
+```
+
+```{r}
+# Create summaries of patients by doctor
+pat_summ <- summarise(by_doc,
+n_pat = n(), # number of patients
+longest_los = max(lengthofstay), # longest length of stay
+avg_age = mean(age), # average age
+n_stage_four = sum(cancerstage=="IV") # number of stage IV patients
+)
+pat_summ
+```
+
+# The Piping Operator
+
+```{r}
+# a dataset of age and pain for females younger than 40
+f40 <- filter(patient_data, sex=="female" & age<40)
+f40_small <- select(f40, age, pain)
+f40_small
+```
+
+We can use piping instead
+
+```{r}
+f40<- patient_data %>% 
+  filter(sex == 'female' & age < 40) %>% 
+  select(age, pain)
+f40
+
+```
+
+```{r}
+# create a plot of average age vs tumor size
+# by doctors, for doctors with more than 5 patients
+g1 <- patient_data %>%
+group_by(docid) %>%
+summarise(n_pat=n(),
+avg_age=mean(age),
+avg_tumor=mean(tumorsize)) %>%
+filter(n_pat > 5) %>%
+ggplot(aes(x=avg_age, y=avg_tumor)) + geom_point() +
+geom_smooth()
+g1
+```
+
+```{r}
+patient_data %>%
+filter(age < 40) %>%
+lm(tumorsize ~ age, data=.) # the . is the filtered dataset
+```
+
+# Appending and Merging
+
+```{r}
+patient_data_2 <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/patient_pt2_dm.csv")
+
+# rows and cols of both datasets
+dim(patient_data)
+dim(patient_data_2)
+
+```
+
+# Exercise 3
+
+```{r}
+patient_data
+```

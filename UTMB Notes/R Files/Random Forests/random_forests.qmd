@@ -1,0 +1,672 @@
+---
+title: "Random Forests"
+author: 'Jesus Rodriguez'
+format: html
+---
+
+# Problem Definition
+
+Random Forest:
+
+-   Learning ensemble consisting of a bagging of un-pruned decision tree learners with a randomized selection of features at each split
+
+# Decision Trees
+
+Decision trees are the individual learners that are combined
+
+Recall that CART is a greedy, top-down binary, recursive partitioning that divides feature space into sets of disjoint regions.
+
+-   Region should be pure with respect to response variable
+
+-   Simple model is fit in each region - majority vote for classification
+
+# CART
+
+![](images/clipboard-2628531315.png)
+
+# What is a Random Forest?
+
+A powerful new approach to data exploration, data analysis, and predictive modeling
+
+Has its roots in
+
+-   CART
+
+-   Learning ensembles, committees of experts, combining models
+
+-   Bootstrap Aggregation (Bagging)
+
+# What Random Forests Offer
+
+Data visualization for high dimensional data (many columns)
+
+Clustering
+
+Anomaly, outlier, and error detection
+
+Analysis of small sample data (small numbers in group of interest)
+
+Automated identification of important predictors
+
+Explicit missing value imputation (for use by other tools)
+
+Generation of strong (accurate) predictive models
+
+# What exactly is a Random Forest?
+
+A random forest is a collection of CART-like trees following specific rules for
+
+-   Tree growing
+
+-   Tree combination
+
+-   Self-testing
+
+-   Post-processing
+
+# RF Algorithm
+
+Let $N_{trees}$ be the number of trees to build
+
+For each of $N_{trees}$ iterations
+
+1.  Select a new boostrap sample from training set
+2.  Grow an un-pruned tree on the bootstrap sample
+3.  At each internal node, randomly select $m_{try}$ predictors and determine the best split using only these predictors
+4.  Do NOT perform cost complexity pruning. Save tree as is, along side those build thus far
+
+Output overall prediction as the average response (regression) or the majority vote (classification) from all individually trained trees
+
+## RF Flow Chart
+
+![](images/clipboard-128690103.png)
+
+# Practical Considerations
+
+Splits are chosen according to a purity measure:
+
+-   squared error (regression), Gini index or deviance (classification)
+
+-   How to select $N_{trees}$ ?
+
+    -   Build trees until the error no longer decreases
+
+-   How to select $m_{try}$?
+
+    -   Try the recommended defaults, half of them and twice them and pick the best
+
+# RF Tree Growing
+
+Trees are grown using binary partitioning (each parent node is split into no more than two children)
+
+Each tree is grown at least partially at *random*
+
+-   Randomness is injected by growing each tree on a different random subasample of the training data
+
+-   Randomness is injected into the split selection process so that the splitter at any node is determined partly at random
+
+# RF Split Selection
+
+First select a small subset of available variables at random
+
+-   Actually a bootstrap subsample
+
+-   Typically we select about $\sqrt{K}$ when there are $K$ is the total number of predictors available
+
+-   If we have 500 columns of predictors we will select only about 23
+
+-   We split our node with the best variable among the 23, not the best variable among the 500
+
+-   Radically speeds up tree growing process
+
+The best splitter from the eligible random subset is used to split the node in question
+
+-   Splitter might be the best overall, but probably not
+
+-   Splitter might still be a fairly good splitter
+
+-   Splitter may also be not very helpful
+
+If the splitter is not very good we just end up with two children that are essentially alike
+
+-   ie, we might split of GENDER when there is little difference between males and females
+
+-   Means that the essential work has been deferred to lower in the tree
+
+# RF Tree Evolution
+
+Once a node is split on the best eligible splitter the process is repeated in its entirety on each child node
+
+A new list of eligible predictors is selected at random for each node
+
+With a large number of predictors the eligible predictor set will be quite different from node to node
+
+Important variables will make it into the tree (eventually)
+
+Explains in party why the trees must be grown out to absolute maximum full size
+
+Aim for terminal nodes with one data record
+
+# Can a single random tree be any good?
+
+Surprisingly the answer is yes!
+
+This is true even if we split every node completely at random
+
+-   By making the eligible set contain just one randomly selected splitter
+
+We are not saying that anyone would wnat to use a single random tree for prediction
+
+But these trees do have some weak predictive power
+
+## Why are single random trees predictive?
+
+A single tree in an RF can be predictive because it is a form of nearest neighbor classifier
+
+One of the oldest and robust of the machine learning technologies nearest neighbor prediction is completely model free
+
+A good nearest neighbor system should achieve an error rate about twice that of the theoretically best model
+
+-   If the best possible model is correct for 90% of all cases it is wrong for 10%
+
+-   Nearest neighbor should then be correct for 80% and wrong for 20%
+
+# RF Prediction Mechanism
+
+Grow many trees. Recommend 500 but for large data sets 150 or so may be sufficient
+
+Each tree casts a vote at its terminal nodes. For a binary target the vote will be YES or NO
+
+Count up the YES votes. This is the RF score and the percent YES votes received is the predicted probability
+
+Very simple mechanism
+
+Alternatives developed by Jerome Friedman
+
+-   Optimally reweight the trees via regularized regression (lasso)
+
+-   Combines best trees and drops a large percentage
+
+# RF Self-Testing
+
+Each tree is grown on about 63% of the original training data (due to the bootstrap sampling process)
+
+This 37% of the data is available to test any single tree
+
+-   Will be a different 37% for each tree
+
+Use this left out data, named "Out of Bad" or OOB to calibrate performance of each tree
+
+Use OOB data to also keep a running tab on how often each record is classified correctly when it belongs to OOB All performance statistics reported by RF are based on OOB calculations
+
+# Small Samples
+
+RF self-testing is similar to a cross-validation that is repeated possibly hundreds of times, each time with different random partitioning of the data
+
+Allows self-tested models even on samples with small numbers of the record types of interest (ie, Fraud)
+
+# Advantages of RF
+
+High levels of predictive accuracy delivered automatically
+
+-   Only a few control parameters to experiment with
+
+-   Strong for both regression and classification
+
+Resistant to overtraining (overfitting) - generalized well to new data
+
+Trains rapidly even with thousands of potential predictors
+
+-   No need for prior feature (variable) selection
+
+Diagnositcs pinpoint multivariate outliers
+
+Offers a revolutionary new approach to clustering using tree-based between-record distance measures
+
+Build on CART inspired trees and thus
+
+-   results invariant to monotone transformations of variables
+
+# Key Innovations
+
+Method intended to generate a large number of substantially different models
+
+-   Randomness introduced in two simultaneous ways
+
+-   By row: records selected for training at random with replacement (as in bootstrap resampling of the bagger)
+
+-   By column: candidate predictors at any node are chosen at random and best splitter selected from the random subset
+
+Each tree is grown out to maximal size and left unpruned
+
+-   Trees are deliberately overfit, becoming a form of nearest neighbor predictor
+
+-   Experiments convincingly show that pruning these trees hurt performance
+
+-   Possibly overfit individual trees combine to yield properly fit ensembles
+
+Self-testing possible even if all data is used for training
+
+-   Only 63% of available training data will be used to grow any *one tree*
+
+-   A 37% portion of training data always unused
+
+    -   Unused portion of training data is known as Out-of-Bag (OOB) data and provides an ongoing dynamic assessment of model performance
+
+-   Allows fitting to small data sets without explicitly holding back any data for testing
+
+-   All training data is used cumulatively in training, but only a 63% portion used at any one time
+
+    -   Similar to repeated cross-validation but unstructured
+
+Intensive post processing of data to extract more insight into data
+
+-   Most important is introduction of distance metric between any two data records:
+
+-   The more similar two records are the more often they will land in same terminal node of a tree
+
+-   With a large number of different trees simly count the number of times they co-locate in same leaf nodes
+
+-   Distance metric can be used to construct dissimilarity matrix input into hierarchical clustering
+
+# Combining Trees
+
+Ultimately in modeling our goal is to produce a single score, prediction, forecast, or class assignment
+
+The motivation for generating multiple models is the hope that by somehow combining models results will be better than if we relied on a single model
+
+When multiple models are generated they are normally combined by
+
+-   Voting in classification problems, perhaps weighted
+
+-   Averaging in regression problems, perhaps weighted
+
+# Random Forests and Uncorrelated Trees
+
+Combining trees via averaging or voting will only be beneficial if the trees are different from each other
+
+In original bootstrap aggregation paper Breiman noted bagging worked best for high variance (unstable) techniques
+
+-   If results of each model are near identical, little is to be gained by averaging
+
+Resampling of the bagger from the training data intended to induce differences in trees
+
+-   Accomplished essentially varying the weight on any data record
+
+# Bootstrap
+
+Bootstrap sample is fairly similar to taking a 50% sample from the original training data
+
+If you grow many trees each based on a different 50% random sample of your data you expect some variation in the trees produced
+
+Bootstrap sample goes a bit further in ensuring that the new sample is of the same size as the original by allowing some records to be selected multiple times
+
+In practice the different samples induce different trees
+
+BUT trees may not be all that different
+
+# Bagging 
+
+Bagging = bootstrap aggregation (Brieman 1996)
+
+Boostrap sample: create new training sets by random sampling the given one $N' \le N$ times with replacement
+
+Bootstrap aggregation: parallel combination of learners, independently trained on distinct bootstrap samples
+
+Final prediction is the mean prediction (regression) or class with maximum votes (classification)
+
+Using squared error loss, bagging alone decreases test error by lowering prediction variance, while leaving bias unchanged
+
+## Example 1
+
+Reduces variance – example 1
+
+Two categories of samples: blue, red
+
+Two predictors: x1 and x2
+
+Diagonal separation ... hardest case for tree-based classifiers
+
+Single tree decision boundary in orange
+
+Bagged predictor decision boundary in red
+
+![](images/clipboard-3048477637.png)
+
+## Example 2 
+
+Ellipsoid separation
+
+Two categories
+
+Two predictors
+
+![](images/clipboard-1366615590.png)
+
+# Random Forest: Predictor Subsets 
+
+Overall, the additional randomness:
+
+-   Further reduces variance even on smaller sample set sizes, improving accuracy
+
+    -   however, significantly lowering predictor set at each node might lower accuracy, particularly if there are few good predictors among many non-informative "predictors"
+
+-   Subset of predictors much faster to search than ALL predictors
+
+# Example - Regression
+
+![](images/clipboard-4119511793.png)
+
+## Load Necessary Libraries
+
+```{r}
+library(randomForest) # random forests
+library(tidyverse) # essential
+library(MASS) # Boston dataset
+```
+
+## Load in Data
+
+```{r}
+boston_data <- Boston
+head(boston_data)
+str(boston_data)
+```
+
+## Splitting into 50/50 Training/Testing
+
+```{r}
+# 1. Split data into training and testing
+set.seed(1)  # for reproducibility
+
+train_indices <- sample(1:nrow(boston_data), nrow(boston_data) / 2)
+boston_train_data <- boston_data[train_indices, ]
+boston_test_data <- boston_data[-train_indices, ]
+boston_test_medv <- boston_test_data$medv  # outcome variable for testing
+
+# 2. Fit Random Forest model using Bagging (mtry = total number of predictors)
+bagging_model <- randomForest(
+  medv ~ .,
+  data = boston_train_data,
+  mtry = ncol(boston_data) - 1,  # all predictors
+  importance = TRUE
+)
+```
+
+The argument mtry = 13 indicates that all 13 predictors should be considered for each split of the tree -- in other words, that bagging should be done.
+
+How well does this bagged model perform on the test set?
+
+```{r}
+yhat_bagging <- 
+  predict(
+  bagging_model,
+  newdata = boston_test_data
+  )
+
+plot(yhat_bagging, boston_test_medv) ; abline(0,1)
+mean((yhat_bagging - boston_test_medv)^2)
+```
+
+The test set MSE associated with the bagged reggresion tree is 23.46, about two-thirds of that obtained using an optimally-pruned single tree.
+
+```{r}
+varImpPlot(bagging_model)
+```
+
+Growing a random forest proceeds in exactly the same way as baggin that was shown prior, except that we use a smaller value of the mtry argument. mtry=p is bagging and is a special case of RF.
+
+By default, randomForest() uses $p/3$ variables when building a random forest of regression trees, and $\sqrt{p}$ variables when building a random forest of classification trees.
+
+```{r}
+set.seed(1)
+
+random_forest_boston <- 
+  randomForest(medv~.,
+               data = boston_data,
+               subset = train_indices,
+               mtry = 6,
+               ntree = 1000,
+               importance = T
+  )
+
+yhat_random_forest <- 
+  predict(
+    random_forest_boston, newdata = boston_test_data
+  )
+mean((yhat_random_forest - boston_test_medv)^2)
+```
+
+A smaller MSE means random forest improves over bagging
+
+Note: shown example for RF with regression trees…works just the same for classification trees (and can also use confusionMatrix to obtain accuracy metrics).
+
+# Example - Classification
+
+Need the titanic package in R
+
+```{r}
+library(titanic)
+# Titanic Dataset
+# titanic_train
+
+```
+
+First split data into training and testing datasets
+
+```{r}
+n <- 
+  nrow(titanic_train)
+
+n_train <- 
+  round(0.8*n)
+
+set.seed(123)
+
+train_indices <- sample(1:n,n_train)
+
+titanic_train_data <- 
+  titanic_train[train_indices,]
+
+titanic_test_data <- 
+  titanic_train[-train_indices,]
+```
+
+We don’t want all the variables in the model, so include only some in the formula statement
+
+```{r}
+set.seed(14)
+
+model <- randomForest(
+  as.factor(Survived)~
+    Pclass + Sex + Age + SibSp + Parch + Fare + Embarked,
+  data=titanic_train_data,
+  na.action = na.omit
+)
+
+print(model)
+
+```
+
+The one that is most interesting is the OOB estimate of error rate.
+
+OOB stands for out of bag error; so similar to a bagged tree, what that means is that when you are taking samples of data to train each version of the model, you will have some data that is left out.
+
+For that left out data or as we call it out of bag data, the model produces predictions for it and compares it to its actuals giving us the error rate you see above.
+
+The way the error is calculated above is by taking the misclassified count and identifying what portion of the total class it accounted for.
+
+For example, we predicted 87 + 193 as 1 or likely to survive.
+
+The 31% error rate is calculated by dividing what we got wrong, 87, by what was predicted, 87 + 193.
+
+# Example - Prediction
+
+Need caret package
+
+```{r}
+library(caret)
+```
+
+Some data cleaning
+
+```{r}
+titanic_test_data$pred <- predict(model, titanic_test_data)
+titanic_test_data$pred <- as.factor(
+  titanic_test_data$pred
+)
+titanic_test_data$Survived <- 
+  as.factor(
+    titanic_test_data$Survived
+  )
+```
+
+Confusion Matrix
+
+```{r}
+confusionMatrix(titanic_test_data$pred,
+                titanic_test_data$Survived)
+```
+
+This function shows you a table of how predictions and actuals lined up. So the diagonal cells where the prediction and reference are the same represents what we got correct.
+
+# Exercise
+
+Use opioid dataset to predict Opioid Use using random forest methods
+
+## Load in Data and Some Cleaning
+
+```{r}
+library(readxl)
+opioid_data <- read_excel("C:/Users/jesus/Downloads/UTMB/Lectures/R Files/MARS/opioid.xlsx")
+
+opioid_data <- 
+  opioid_data %>% 
+  mutate(`Opioid Use` = str_replace_all(`Opioid Use`, 'No', '0')) %>% 
+  mutate(`Opioid Use` = str_replace_all(`Opioid Use`, 'Yes', '1')) %>% 
+  mutate(`Opioid Use` = as.factor(`Opioid Use`)) %>% 
+  mutate(sex = str_replace_all(sex, 'Female', '0')) %>% mutate(sex = str_replace_all(sex, 'Male', '1')) %>% 
+  mutate(sex = as.factor(sex)) %>% 
+  mutate(Collapsed.Race = as.factor(Collapsed.Race))
+```
+
+## Splitting into 50/50 Training/Testing
+
+```{r}
+set.seed(1) 
+
+train_indices <- sample(1:nrow(opioid_data), nrow(opioid_data) / 2)
+opioid_train_data <- opioid_data[train_indices, ]
+opioid_test_data <- opioid_data[-train_indices, ]
+opioid_test_outcome_only <- opioid_test_data$`Opioid Use`  # outcome variable for testing
+```
+
+## Random Forest Modeling
+
+I think because the response variable Opioid Use is binary, we'll use the Classification method similar to the Titanic Example from before
+
+```{r}
+set.seed(1)
+
+model <- randomForest(
+  `Opioid Use`~.,
+  data=opioid_train_data[,-1],
+  na.action = na.omit
+)
+
+print(model)
+
+```
+
+Variable Importance
+
+```{r}
+varImp <- importance(model)
+top5 <- head(sort(varImp[,"MeanDecreaseGini"], decreasing = TRUE), 5)
+print(top5)
+
+```
+
+Plot of Variable Importance
+
+```{r}
+varImpPlot(model)
+```
+
+## Model We Made Together in Class
+
+```{r}
+set.seed(1)
+
+model_in_class <- randomForest(
+  `Opioid Use` ~ .,
+  data = opioid_train_data[,-1],
+  ntree = 1000,
+  importance = TRUE,
+  na.action = na.omit
+)
+
+model_in_class
+```
+
+Variable Importance
+
+```{r}
+varImp <- importance(model_in_class)
+top5 <- head(sort(varImp[,"MeanDecreaseGini"], decreasing = TRUE), 5)
+print(top5)
+
+```
+
+Variable Importance Plot
+
+```{r fig.width=6, fig.height=4}
+varImpPlot(model_in_class)
+```
+
+What is the variable importance of the resultant modeling? What are the top 5 most important variables?
+
+What is the prediction accuracy?
+
+Confusion Matrix Shenanigans
+
+```{r}
+opioid_test_data$pred <- predict(model_in_class, opioid_test_data)
+opioid_test_data$pred <- as.factor(
+  opioid_test_data$pred
+)
+
+```
+
+The confusion matrix
+
+```{r}
+confusionMatrix(opioid_test_data$pred,
+                opioid_test_data$`Opioid Use`)
+```
+
+# Random Forest vs Boosting
+
+Main similarities:
+
+-   Both derive many benefits from ensembling, with few disadvantages
+
+-   Both can be applied to ensembling decision trees
+
+Main differences:
+
+-   Boosting performs an exhaustive search for best predictor to split on; RF searches only a small subset
+
+-   Boosting grows trees in series, with later trees dependent on the results of previous trees; RF grows trees in parallel independently of one another
+
+## Which one to use and when...
+
+Random Forest has about the same accuracy as boosting for classification. For continuous response, boosting appears to outperform Random Forest
+
+Boosting may be more difficult to model and requires more attention to parameter pruning than RF
+
+On very large training sets, boosting can become slow with many predictors, while RF which selects only a subset of predictors for each split, can handle significantly larger problems before slowing
+
+RF will not overfit the data. Boosting can overfit (though means can be implemented to lower the risk of it)
+
+If parallel hardware is available, RF embarrassingly parallel without the need for shared memory as all trees are independent

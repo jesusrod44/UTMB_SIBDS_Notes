@@ -1,0 +1,302 @@
+---
+title: "Data Visualization Exercises - 6/16/2025"
+author: "Jesus Rodrigez"
+format: html
+---
+
+# Load Necessary Libraries
+
+```{r}
+library(tidyverse)
+library(Hmisc)
+```
+
+# 1
+
+## What's wrong with this code? Why are the points not blue?
+
+```{r}
+ggplot(data = mpg) + 
+  geom_point(mapping = aes(x = displ, y = hwy, color = "blue"))
+
+```
+
+The color argument is inside the aesthetics argument, ggplot2 is trying to treat 'blue' as a variable and not a color.
+
+## Which variables in mpg are categorical? Which variables are continuous? (Hint: type ?mpg to read the documentation for the dataset). How can you see this information when you run mpg?
+
+```{r}
+str(mpg)
+describe(mpg)
+```
+
+The categorical variables in the mpg dataset are as follows:
+
+-   manufacturer
+-   model name
+-   year
+-   cyl
+-   trans
+-   drv
+-   fl
+-   class
+
+## Map a continuous variable to color, size, and shape. How do these aesthetics behave differently for categorical vs. continuous variables?
+
+Mapping a continuous variable to shape does not work as it is not possible to continuously gradient a shape the way a continuous variable can gradient a color or size.
+
+```{r}
+# continuous to color and size
+  ggplot(mpg,
+      aes(x = displ, y = hwy)
+  ) + 
+  geom_point(aes(color = hwy, size = hwy))
+```
+
+```{r, error = T}
+# continuous to shape
+mpg %>% 
+  ggplot(
+      aes(x = displ, y = hwy)
+  ) + 
+  geom_point(aes(shape = hwy))
+```
+
+## What happens if you map the same variable to multiple aesthetics?
+
+If possible, you will be able to double, or even, triple encode a variable. This will hopefully make it easier to read. For example, if the colors are not legible by someone that is colorblind, a shape or size change can be very helpful to learn the same information presented by the color.
+
+However, it can present some problems, such as when there are more than 6 categorical variables, and you are trying to encode those categorical variables with shape in the aes() argument.
+
+```{r}
+mpg %>% 
+  ggplot(
+      aes(x = displ, y = hwy)
+  ) + 
+  geom_point(aes(color = drv, shape = drv))
+```
+
+## What does the stroke aesthetic do? What shapes does it work with? (Hint: use ?geom_point)
+
+The stroke function in the aes() syntax seems to increase the size at a higher rate than the size function.
+
+```{r}
+
+mpg %>% 
+  ggplot(
+      aes(x = displ, y = hwy)
+  ) + 
+  geom_point(aes(color = drv, shape = drv, stroke = 6))
+
+```
+
+## What happens if you map an aesthetic to something other than a variable name, like aes(colour = displ \< 5)? Note, you’ll also need to specify x and y.
+
+Points will be grouped into two colors: One for displ \< 5 being TRUE, and the other other for displ \< 5 being FALSE.
+
+```{r}
+mpg %>% 
+  ggplot(
+      aes(x = displ, y = hwy)
+  ) + 
+  geom_point(aes(shape = drv, color = displ < 5))
+
+```
+
+# 2
+
+## What happens if you facet on a continuous variable?
+
+You get a "facet" or plot for each distinct value in the continuous variable.
+
+Not something that is favored.
+
+```{r}
+ggplot(mpg) + 
+  geom_point(aes(x = displ, y = hwy)) + 
+  facet_wrap(~ hwy)
+
+ggplot(mpg) + 
+  geom_point(aes(x = displ, y = hwy)) + 
+  facet_grid(cty ~ hwy)
+```
+
+## What do the empty cells in plot with facet_grid(drv \~ cyl) mean? How do they relate to this plot?
+
+There are no 4 wheel drive, rear wheel drive, or forward wheel drive observations in some 4 or 5 cylinder engine cars.
+
+More specifically in the following grid, the empty grids mean there are no all wheel drive cars that have a 5-cylinder engine, nor are there any rear wheel drive cars that have a 4 or 5 cylinder engine.
+
+```{r}
+ggplot(data = mpg) + 
+  geom_point(mapping = aes(x = drv, y = cyl)) + 
+  facet_grid(drv ~ cyl)
+
+```
+
+## What plots does the following code make? What does . do?
+
+It creates plots where it is only faceted in one dimension (columns OR rows, not both). The '.' allows you to only facet in one dimension if you prefer.
+
+```{r}
+# Facet only in the columns
+ggplot(data = mpg) + 
+  geom_point(mapping = aes(x = displ, y = hwy))+ 
+  facet_grid(. ~ cyl)
+
+# Facet only in the rows
+ggplot(data = mpg) + 
+  geom_point(mapping = aes(x = displ, y = hwy))+ 
+  facet_grid(drv ~ .)
+```
+
+## Take the first faceted plot in this section
+
+```{r}
+ggplot(mpg) +
+geom_point(mapping = aes(x = displ, y = hwy, color = class), show.legend = FALSE) +
+facet_wrap(~ class, nrow = 2)#, scales = 'free')
+```
+
+What are the advantages to using faceting instead of the colour aesthetic? What are the disadvantages? How might the balance change if you had a larger dataset?
+
+The advantages to using faceting instead of the color aesthetic are that you can clearly see which points are for each class. A disadvantage is that is may be harder to read for people that do not know how to read facet graphs. If you had a larger dataset it may be more beneficial to have both an unfaceted graph and faceted graphs.
+
+## Read ?facet_wrap. What does nrow do? What does ncol do? What other options control the layout of the individual panels? Why doesn’t facet_grid() have nrow and ncol arguments?
+
+'nrow' and 'ncol' set the number of rows and columns you would like to have in your facet wrap. Another option of the layout of individual panels is that you can control one or both axis for each graph by setting scale equal to 'free', 'free_x', or 'free_y'.
+
+## When using facet_grid() you should usually put the variable with more unique levels in the columns. Why?
+
+```{r}
+# Variable with less unique levels in columns
+ggplot(data = mpg) + 
+  geom_point(mapping = aes(x = displ, y = hwy))+ 
+  facet_grid(class ~ drv)
+```
+
+```{r}
+# Graphs where the variable with more unique levels is in the columns
+# Facet only in the columns
+ggplot(data = mpg) + 
+  geom_point(mapping = aes(x = displ, y = hwy))+ 
+  facet_grid(drv ~ class)
+```
+
+It is better to have the variable with the most unique levels in the columns for grids because it is easier to read the y-axis and get a better understanding from the graphs.
+
+# 3
+
+## What geom would you use to draw a line chart? A boxplot? A histogram? An area chart?
+
+Line Chart
+
+-   two continuous variables, x and y
+
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy)) + 
+  geom_line(linewidth = 1)
+```
+
+Boxplot
+
+-   categorical x and continuous y
+
+```{r}
+ggplot(mpg, aes(x = class, y = hwy)) + 
+  geom_boxplot()
+```
+
+Histogram
+
+-   count of a categorical variable
+
+    -   needs `stat = 'count'` in the syntax for geom_histogram()
+    
+```{r}
+ggplot(mpg, aes( x = class)) +
+  geom_histogram(stat = 'count')
+```
+
+-   count of a continuous variable
+
+    -   can run with no arguments in geom_histogram() as long as the coordinates are in ggplot()
+
+```{r}
+ggplot(mpg, aes( x = hwy)) +
+  geom_histogram()
+```
+
+Area Chart
+
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy), fill = 'blue') +
+  geom_area()
+
+```
+
+```{r}
+ggplot(mpg, mapping = aes(x = displ, y = hwy, color = drv)) +
+geom_point() +
+geom_smooth(se = FALSE)
+```
+
+## Will these graphs look different?
+
+No, ggplot is magic like that
+
+```{r}
+ggplot(data = mpg, mapping = aes(x = displ, y = hwy)) + 
+  geom_point() + 
+  geom_smooth()
+
+ggplot() + 
+  geom_point(data = mpg, mapping = aes(x = displ, y = hwy)) + 
+  geom_smooth(data = mpg, mapping = aes(x = displ, y = hwy))
+```
+## Recreating charts
+
+First Plot
+
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy)) + 
+  geom_point() + 
+  geom_smooth(se = F)
+```
+
+2nd Plot 
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy)) + 
+  geom_point() + 
+  geom_smooth(aes(group = drv), se = F)
+```
+3rd Plot
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy, color = drv)) + 
+  geom_point() + 
+  geom_smooth(aes(group = drv, color = drv), se = F)
+```
+4th Plot
+
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy)) + 
+  geom_point(aes(color = drv)) + 
+  geom_smooth(se = F)
+```
+
+
+5th Plot
+```{r}
+ggplot(mpg, aes(x = displ, y = hwy)) + 
+  geom_point(aes(color = drv)) + 
+  geom_smooth(aes(linetype= drv), se = F)
+
+```
+
+6th Plot 
+```{r}
+mpg %>% 
+ggplot(aes(x = displ, y = hwy, fill = drv)) + 
+  geom_point(color = 'white', shape = 21, size = 3, stroke = 3)
+```
+

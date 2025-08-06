@@ -1,0 +1,400 @@
+---
+title: "Data Management Session Exercises"
+author: "Jesus Rodriguez"
+format: pdf
+---
+
+# Load Neccessary Libraries
+
+```{r, output = F, error = F, message = F}
+library(tidyverse)
+library(Hmisc)
+```
+
+# Section 1: Working with Tibbles and Data Frames
+
+## Load the cancer patient dataset and check its class. Convert it to a data frame.
+
+```{r, output = F, error = F, message = F}
+patient_data <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/patient_pt1_dm.csv")
+```
+
+## Display only the first 6 rows of age and pain for patients over 60.
+
+```{r}
+patient_data[patient_data$age>60, c('age','pain')]
+```
+
+# Section 2: Subsetting and Cleaning Data
+
+## Subset to rows where sex == 'male' and pain \>= 7. Select age, sex, and pain.
+
+```{r}
+patient_data[
+  patient_data$sex == 'male' & 
+    patient_data$pain>=7, c('age','sex','pain')]
+```
+
+## Use summary() and describe() to identify any suspicious values.
+
+```{r, output = F, message = F, warning = F}
+summary(patient_data)
+describe(patient_data)
+```
+
+Suspicious Values
+
+```{r}
+# Converting Suspicious Variables to Missing
+
+# change all impossible age values to NA 
+#  assume all adults in this dataset
+patient_data$age[patient_data$age>120] <- NA
+# remember to use quotes for character variables
+patient_data$sex[patient_data$sex == "12.2"] <- NA
+```
+
+## Replace -99 and -98 values in all variables with NA.
+
+```{r}
+patient_data[patient_data==-99] <- NA
+patient_data[patient_data==-98] <- NA
+patient_data[patient_data=="not assessed"] <- NA
+```
+
+Filtering them out from the data
+
+```{r}
+patient_data_no_NA <- na.omit(patient_data)
+```
+
+# Section 3:
+
+## Create a new variable highpain = pain \> mean(pain).
+
+```{r}
+patient_data <- patient_data %>% 
+  mutate(high_pain = pain > mean(pain))
+```
+
+## Create d_small with age, pain, highpain, and sex.
+
+```{r}
+d_small <- patient_data %>% 
+  select(age, pain, high_pain, sex)
+```
+
+## Group by sex and calculate average age and patient count.
+
+```{r}
+patient_data %>% 
+  group_by(sex) %>% 
+  summarise(mean_age = mean(age, na.rm = TRUE), 
+            patient_count = n())
+```
+
+# Section 4:
+
+## Load the second patient dataset and append it using bind_rows().
+
+Loading in the second patient dataset
+
+```{r, output = F, error = F, message = F}
+patient_data_2 <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/patient_pt2_dm.csv")
+```
+
+Appending it to the first dataset using bind_rows()
+
+```{r}
+bind_patient_data <- bind_rows(
+  patient_data, patient_data, .id="source")
+```
+
+## Merge with doctor dataset on docid using left_join().
+
+Load in data (d_doc)
+
+```{r, output = F, error = F, message = F}
+doctor_data <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/doctor_dm.csv")
+```
+
+```{r}
+patient_and_doctor_data <- left_join(
+  bind_patient_data, doctor_data, by = 'docid')
+```
+
+# Section 5:
+
+## Use pivot_longer() on dept1.csv to tidy it.
+
+Loading in data (dept1.csv)
+
+```{r, output = F, error = F, message = F}
+untidy_data <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/dept1.csv")
+```
+
+Using pivot_longer to tidy data
+
+```{r}
+long_data <- untidy_data %>% 
+  pivot_longer(
+    cols = -id,
+    names_to = 'year',
+    values_to = 'value'
+  )
+```
+
+## Use pivot_wider() on worms.csv to reshape data to wide format.
+
+Loading in data (worms.csv)
+
+```{r, output = F, error = F, message = F}
+worms_data <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/worms.csv")
+```
+
+Using pivot_wider()
+
+```{r}
+wide_worms_data <- worms_data %>% 
+  pivot_wider(
+    names_from = feature,
+    values_from = measure
+  )
+```
+
+# Section 6:
+
+Loading in data
+
+```{r, output = F, error = F, message = F}
+date_data <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/dates.csv")
+
+```
+
+## Convert multiple formats of date strings using mdy(), ymd().
+
+Format 1: MM/DD/YYYY
+
+```{r}
+mdy(date_data$fmt1)
+```
+
+Format 2: Month Day, Year
+
+```{r}
+mdy(date_data$fmt2)
+```
+
+Format 3: YYYY-MM-DD
+
+```{r}
+ymd(date_data$fmt3)
+```
+
+Format 4: YYYYMMDD
+
+```{r}
+ymd(date_data$fmt4)
+```
+
+## Extract year, weekday, and month from a date column.
+
+Cleaning columns to be from numerical or characters to Dates with as.Date()
+
+```{r, output = F, error = F, message = F}
+str(date_data)
+
+date_data$fmt1 <- as.Date(mdy(date_data$fmt1))
+
+date_data$fmt2 <- as.Date(mdy(date_data$fmt2))
+
+date_data$fmt4 <- as.Date(ymd(date_data$fmt4))
+
+```
+
+Extracting the year
+
+```{r}
+# Fomat 1
+year(date_data$fmt1)
+
+# Format 2
+year(date_data$fmt2)
+
+# Format 3
+year(date_data$fmt3)
+
+# Format 4
+year(date_data$fmt4)
+```
+
+Extracting the weekday
+
+```{r}
+# Format 1
+weekdays(date_data$fmt1)
+
+# Format 2
+weekdays(date_data$fmt2)
+
+# Format 3
+weekdays(date_data$fmt3)
+
+# Format 4
+weekdays(date_data$fmt4)
+```
+
+Extracting the month
+
+```{r}
+# Format 1
+month(date_data$fmt1)
+
+# Format 2
+month(date_data$fmt2)
+
+# Format 3
+month(date_data$fmt3)
+
+# Format 4
+month(date_data$fmt4)
+```
+
+Cleaning the 'decision_time' column
+
+```{r}
+date_data$decision_time <- sub(
+  "Approved ", "", date_data$decision_time)
+date_data$decision_time <- sub(
+  "Denied ", "", date_data$decision_time)
+```
+
+# Section 7:
+
+Loading in data (stats_centers.csv)
+
+```{r, output = F, error = F, message = F}
+stat_centers_data <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/stats_centers.csv")
+```
+
+## Concatenate CITY and STATE in stats_centers.csv using str_c().
+
+```{r}
+str_c(stat_centers_data$CITY, stat_centers_data$STATE, sep = ',')
+```
+
+## Use grep() to find rows in name containing 'STAT'.
+
+```{r}
+grep("STAT", stat_centers_data$NAME)
+```
+
+In rows 1, 3, and 4, the patten "STAT" appears in the NAME column
+
+# Section 8:
+
+Loading in Data (hsb_small.csv)
+
+```{r, output = F, error = F, message = F}
+## gender and 4 test scores
+test_score_data <- read_csv(
+  "https://stats.idre.ucla.edu/stat/data/rdm/hsb_small.csv")
+```
+
+## Write a function that removes min and max and returns the trimmed mean.
+
+We want to write a function that will remove the min and max from a vector of numbers. Then, after removing those two values, we will want to take the mean of the 'cleaned' vector.
+
+Testing out code we will have to transcribe into a function
+
+```{r}
+
+mean(test_score_data$read)
+
+test_score_data %>% 
+  filter(read != min(read) & read != max(read)) %>% 
+  summarise(trim_mean_read = mean(read))
+```
+
+Both of these means are different, so this works. Now have to write a function to do this
+
+```{r}
+trim_mean <- function(score) { 
+  trimmed_score <- score[score != min(score) & score != max(score)]    
+  mean(trimmed_score)  # return the mean of the trimmed vector
+}
+```
+
+Testing out trim_mean() function
+
+```{r}
+trim_mean(test_score_data$read)
+```
+
+Success
+
+## Apply the function over read, write, math, and science using a loop.
+
+These are the columns we want to apply the function to
+
+```{r}
+columns <- c('read', 'write', 'math', 'science')
+```
+
+Make an empty vector that will contain the results from the for loop
+
+```{r}
+trimmed_means <- numeric(length(columns))
+# makes the columns of this empty vector 
+# have the column names of the columns we want to trim and mean
+names(trimmed_means) <- columns
+
+# just to compare the difference in means between the two
+# these means will not be modified in any way
+normal_means <- numeric(length(columns))
+names(normal_means) <- columns
+```
+
+```{r}
+for (col in columns) {
+  trimmed_means[col] <- trim_mean(test_score_data[[col]])
+  normal_means[col] <- mean(test_score_data[[col]])
+}
+
+trimmed_means
+normal_means
+
+```
+
+You can see that the trimmed means and normal means are different, also the means for the trimmed means are all greater than the unmodified means.
+
+# Final Integration Challenge
+
+Create a pipepline to:
+
+-   filter patients with pain \> 5
+
+-   select age, sex, pain, lengthofstay
+
+-   clean age
+
+-   create age_cat
+
+-   summarize lengthofstay by age_cat
+
+```{r}
+patient_data %>% 
+  filter(pain>5) %>% 
+  select(age,sex,pain,lengthofstay) %>% 
+  filter(age < 100) %>% 
+  mutate(age_cat = cut(age, breaks=c(30,40,50,60,70))) %>% 
+  group_by(age_cat) %>% 
+  summarise(mean_length_of_stay = mean(lengthofstay)) 
+  
+```

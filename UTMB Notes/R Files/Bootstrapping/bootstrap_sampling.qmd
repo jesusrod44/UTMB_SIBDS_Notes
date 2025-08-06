@@ -1,0 +1,59 @@
+---
+title: "Constructing Bootstrap Confidence Intervals"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Confidence Intervals
+
+## One Way to get Confidence Interval
+
+Confidence Interval = \$ \text{statistic} \pm ME \$
+
+## Another Way to get the Confidence Interval
+
+Get your population. take your samples
+
+From each of those samples, calculate the statistic for each sample
+
+You'll then get a histogram of the sampling distribution
+
+From the sampling distribution, you can get a confidence interval
+
+However, you won't get the same confidence interval from the previous method.
+
+## Summary 
+
+To create a plausible range of values for a parameter:
+
+-   Take many random samples for the population and compute the sample statistic for each sample
+
+-   Compute the standard error (SE) as the standard deviation of all these statistics
+
+-   Use \$statistic \\pm 2\*SE\$
+
+## Reality 
+
+In the real world, we don't take many random samples from the population.
+
+However, we can use bootstrapping!
+
+# Population
+
+Imagine the "population" is many, many copies of the original sample
+
+(What do you have to assume?)
+
+## Sampling with Replacement
+
+To simulate a sampling distribution, we can just take repeated random samples from this population made up of many copies of the sample
+
+In practice, we can't actually make infinite copies of the sample
+
+## Bootstrap sample 
+
+A *bootstrap sample* is asample with replacement from the original sample, using the sample sample size.
+
+A *bootstrap statistic* is the statistic computed on a bootstrap sample
+
+A *bootstrap distribution* is the distribution of many bootstrap samples

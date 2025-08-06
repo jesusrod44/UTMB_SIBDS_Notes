@@ -1,0 +1,375 @@
+---
+title: "Hypothesis Testing ANOVA"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Load Necessary Libraries
+
+```{r}
+library(tidyverse)
+library(readxl)
+```
+
+# Exercise 1
+
+Loading in Data
+
+```{r}
+mm_data <- read_xlsx('Data/m and m data 2022.xlsx')
+```
+
+## Hypothesis
+
+Our first question of interest is whether the total number of m&m’s is the same or different between the three different types: plain, peanut, and peanut butter (PB).
+
+$$ H_o : \mu_1 = \mu_2 = \mu_3 \\ H_a : \mu_1 \ne \mu_2 \ne \mu_3 $$
+
+## One Way ANOVA
+
+```{r}
+one_way_anova <- mm_data %>% 
+  aov(Total~`Type (p=plain, pn=peanut, pb=peanut butter)`, data = .)
+summary(one_way_anova)
+```
+### Pig Example
+
+```{r}
+row1 = c(60.8, 68.7,102.6 ,87.9)
+row2 = c(57.0 , 67.7 , 102.1 , 84.2)
+row3 = c(65.0 , 74.0 , 100.2 , 83.1)
+row4 = c(58.6 , 66.3 , 96.5 , 85.7)
+row5 = c(61.7 , 69.8 , NA , 90.3)
+
+mymat = matrix(c(row1,row2,row3,row4,row5),ncol=4,byrow = TRUE)
+feeds = data.frame(feed1=mymat[,1],feed2=mymat[,2], feed3=mymat[,3],feed4=mymat[,4])
+weight<-c(feeds$feed1,feeds$feed2,feeds$feed3,feeds$feed4)
+feedtype<-c(rep(1,5),rep(2,5),rep(3,5),rep(4,5))
+pig_feed_data <-data.frame(weight,feedtype)
+
+
+boxplot(weight~feedtype)
+
+pig_feed_anova <- pig_feed_data %>% 
+  aov(weight ~ as.factor(feedtype), data = .)
+pig_feed_anova %>% 
+  summary()
+
+TukeyHSD(pig_feed_anova) 
+```
+
+
+
+## Tukey's Test
+
+## Two Way ANOVA
+
+It is useful because it allows for economy of running experiments when you are interested in multiple hypotheses. The Two-way ANOVA also shows the effects on a variable of two factors can be assessed simultaneously. It allows you to test multiple hypotheses in a single analysis.
+
+### Examples
+
+Blood Calcium in Birds
+
+-   Investigate blood calcium levels in birds.
+
+-   Factors of interest: hormone treatment and gender.
+
+Egg Production in Pheasants
+
+-   Study effects of fungicide and two insecticides on egg production over 5 weeks.
+
+-   Factor A (2 levels): Fungicide, Captan.
+
+-   Factor B (3 levels): No pesticide, Dieldrin, Diazinon.
+
+Time-Course Treatment Study
+
+-   Examine how two dosages of a treatment affect subjects over a 36-hour time course.
+
+### Brief Summary So Far
+
+Purpose: Extend one-way ANOVA to study two factors simultaneously.
+
+Test Statistic: Uses an F-statistic, just like one-way ANOVA.
+
+Based on Sums of Squares (SS):
+
+-   One-way ANOVA uses:
+
+    -   SSGroups (variation between groups)
+
+    -   SSE (error or residual variation)
+
+-   Two-way ANOVA includes:
+
+    -   SS Factor A (variation due to first factor)
+
+    -   SS Factor B (variation due to second factor)
+
+    -   SS A × B (interaction) (how A and B jointly influence the outcome)
+
+    -   SS within-cells (residual error)
+
+### Assumptions 
+
+1. Independence 
+-   Observations within each cell are independent random samples
+
+2. Normality
+-   The population distribution in each cell is normal
+
+3. Equal Variance (Homogeneity of Variance)
+-   All cell populations have the same variance
+
+### Example 1 
+
+```{r}
+
+bird_data <- data.frame(
+  hormone = 
+    c(rep("no hormone",10),rep("hormone",10)),
+  gender = 
+    c(rep("female",5),rep("male",5),rep("female",5),rep("male",5)),
+  calcium = 
+    c(
+      16.5,18.4,12.7,14.0,12.8,14.5,11.0,10.8,
+      14.3,10.0,39.1,26.2,21.3,35.8,40.2,32.0,
+      23.8,28.8,25.0,29.3)
+)
+```
+
+#### Boxplots
+
+```{r}
+# boxplot(calcium~hormone) ; boxplot(calcium~gender)
+bird_anova<- bird_data %>% 
+  aov(calcium~gender*hormone, data = .) 
+
+summary(bird_anova)
+
+
+bird_data %>%
+  ggplot(aes(x = hormone, y = calcium)) +
+  geom_boxplot()
+
+bird_data %>%
+  ggplot(aes(x = gender, y = calcium)) +
+  geom_boxplot()
+
+```
+
+### Example 2
+
+```{r}
+gender<-
+  c(rep("Male",7),rep("Female",7))
+depression<-
+c(rep("severe",3),
+  rep("moderate",2),
+  rep("mild",2),
+  "severe",
+  rep("moderate",3),
+  rep("mild", 3))
+rate<-c(1.4,2.4,2.2,2.1,1.7,.7,1.1,2.4,2.5,1.8,2.0,.5,.9,1.3)
+children_data<-
+  data.frame(rate,gender,depression)
+summary(aov(rate~as.factor(gender)*as.factor(depression), data=children_data))
+boxplot(rate~gender)
+boxplot(rate~depression)
+```
+
+Note that order of the factors in the aov() statement matters when there is unequal replication!!
+```{r}
+summary(aov(rate~as.factor(depression)*as.factor(gender), data=children_data))
+
+```
+
+#### Tukey Test
+
+```{r}
+TukeyHSD(aov(rate~as.factor(gender)*as.factor(depression), data=children_data))
+```
+#### Interaction Plot 
+
+```{r}
+interaction.plot(depression, gender, rate)
+```
+### Example 3 - Randomized Blocks
+
+```{r}
+block<-factor(rep(c(1,2,3,4,5),4))
+diet<-
+factor(c(rep(1,5),rep(2,5),rep(3,5),rep(4,5)))
+gain<-
+c(7,9.9,8.5,5.1,10.3,5.3,5.7,4.7,3.5,7.7,4.9,7.6
+,5.5,2.8,8.4,8.8,8.9,8.1,3.3,9.1)
+ex3<-data.frame(gain,diet,block)
+boxplot(gain~diet)
+ex3aov<-aov(gain~diet+block)
+summary(ex3aov)
+
+TukeyHSD(ex3aov)
+
+ex3aov1<-aov(gain~diet+block)
+summary(ex3aov1)
+
+```
+# Repeated Measures ANOVA
+
+There are more than two groups, but the subjects are measured repeatedly. 
+
+-   One-way Repeated Measures
+-   Two-way Repeated Measures (Mixed Model) ANOVA
+
+## Assumptions 
+
+1. Simple Random Sample
+-   Data must come from a simple random sample
+2. Dependence
+-   Observations are dependent (e.g. repeated mesaures from the same subject)
+3. Sphericity
+-   The variances of the differences between all pairs of time points (eg. corr(time ` & time 2) = corr( time 2 & time 3))
+-   Violation of sphericity increases the Type 1 error rate (false positives)
+
+## One-way Repeated Measures ANOVA - Basics
+
+Hypotheses:
+
+-   One null and one alternative hypothesis (like one-way ANOVA).
+
+Test Output:
+
+-   One F-statistic and one p-value.
+
+Sphericity Check:
+
+-   Must assess if sphericity assumption is met.
+
+-   Use Mauchly’s Test for Sphericity:
+
+-   -   Null hypothesis: Sphericity is met.
+
+-   -   Alternative hypothesis: Sphericity is violated.
+
+### Example 1 
+
+```{r}
+
+library(ez)
+
+subject<-factor(c(rep(1:7,3)))
+drug<-
+  factor(c(rep("drug1",7),rep("drug2",7),rep("drug3",7)))
+cholesterol<-
+  c(164,202,143,210,228,173,161,152,181,
+    136,194,219,159,157,178,222,132,216,
+    245,182,165)
+Ex1<-data.frame(cholesterol,drug,subject)
+Q1<-
+  ezANOVA(data=Ex1,
+          dv=cholesterol,
+          wid=subject,
+          within=drug,detailed=TRUE)
+Q1
+```
+
+
+#### Tukey's Test ???
+
+Yes and No
+
+There is no version of Tukey's Test for Repeated Measures
+
+Instead we'll use another function to get the same type of result: 
+$ pairwise.t.test()$. 
+
+```{r}
+pairwise.t.test(Ex1$cholesterol, Ex1$drug,
+                paired = TRUE, p.adjust.method = 
+                  'bonferroni')
+```
+## Two-way Repeated Measures ANOVA 
+
+Complexity: 
+-   Used when there are two factors and repeated measures in one or both
+-   Can model more realistic experimental designs (eg. time x treatment) 
+Types of Repeated Measures: 
+-   Repeated in one factor (eg. time only)
+-   Repeated in both factors (eg. time and condition)
+Hypothesis & Testing: 
+-   Involves multiple null and alternative hypotheses (one per main effect and interaction)
+-   Produces multiple F-statistics and multiple p-values (one for each effect)
+
+### Example 2 
+
+Purpose: 
+-   Investigate how visual distraction affects memory in younger vs. older adults
+
+Design: 
+-   2 × 3 Mixed Factorial Design
+
+-   -   Between-subjects factor: Age group (Younger, Older)
+
+-   -   Within-subjects factor: Distraction condition
+
+-   -   -   Eyes closed
+
+-   -   -   Eyes open (blank field)
+
+-   -   -   Eyes open (distracting pictures)
+
+-   Repeated Measures: Each participant completes all 3 distraction conditions.
+
+Dependent Variable:
+
+-   Number of words recalled (out of 10) per condition.
+
+Research Questions:
+
+-   Is there an effect of age?
+
+-   Is there an effect of distraction type?
+
+-   Is there an interaction between age and distraction?
+
+```{r}
+age<-
+  c(rep("young",4),rep("old",4),rep("young",4),rep("old",4),rep
+    ("young",4),rep("old",4))
+distraction<-c(rep("closed",8),rep("open",8),rep("picture",8))
+words<-c(6,7,8,7,6,5,5,6,5,6,7,5,5,5,4,3,3,6,6,4,2,4,3,2)
+participant<-factor(rep(1:8,3))
+ex2<-data.frame(age,
+                distraction,
+                words,
+                participant)
+Q2<-
+  ezANOVA(data=ex2,
+          dv=words,
+          wid=participant,
+          within=distraction,
+          between=age,
+          detailed=TRUE)
+Q2
+interaction.plot(ex2$age,ex2$distraction,ex2$words)
+
+
+# boxplot(words~distraction)
+```
+### Example 3 Looks
+
+```{r}
+looks<-c(rep("attractive",30),rep("average",30),rep("ugly",30))
+personality<-
+c(rep("high",10),rep("some",10),rep("none",10),rep("high",10),rep("some",10),rep("none",10),rep("high",10),rep("some",10),rep("none",10))
+score<-
+c(89,84,99,86,89,80,82,97,95,95,88,95,80,86,83,86,81,95,98,79,55,50,51,52,58,51,50,45,54,52,91,90,100,89,87,81,92,69,92,93,65,70,79,74,74,59,66,72,64,66,48,44,48,48,50,47,45,48,53,39,93,85,89,83,80,79,85,87,90,96,54,60,53,58,43,47,47,51,53,46,52,45,44,47,48,40,47,46,45,47)
+girl<-factor(c(rep(1:10,9)))
+ex3<-data.frame(looks,personality,girl,score)
+Q3<-
+ezANOVA(data=ex3,dv=score,wid=girl,within=.(personality,looks),detailed=TRUE)
+Q3
+```
+
+
+

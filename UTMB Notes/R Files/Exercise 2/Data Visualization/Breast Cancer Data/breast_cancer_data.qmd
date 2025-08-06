@@ -1,0 +1,220 @@
+---
+title: "Breast Cancer Data"
+author: "Jesus Rodriguez"
+output: html
+---
+
+# Load Necessary Libraries 
+
+```{r}
+library(tidyverse)
+library(Hmisc)
+library(readxl)
+```
+
+# Loading in Data 
+
+```{r}
+breast_data <- read_excel("Data/BREAST.DAT.xls")
+head(breast_data)
+```
+
+Checking for missing values 
+
+```{r}
+describe(breast_data)
+```
+
+```{r}
+str(breast_data)
+```
+# Data Cleaning 
+
+Making Categorical Variables as Factors
+
+```{r}
+breast_data <- breast_data %>% 
+  mutate(case = as.factor(case), 
+         bbd = as.factor(bbd),
+         famhx = as.factor(famhx),
+         pmh = as.factor(pmh),
+         csmk = as.factor(csmk),
+         psmk = as.factor(psmk))
+
+breast_data$afb <-   str_replace(breast_data$afb, pattern = '98', replacement = 'never gave birth')
+
+```
+
+
+Case and BBD 
+
+```{r}
+
+breast_data$case <- str_replace(breast_data$case, pattern ='0', replacement = "no breast cancer")
+breast_data$case <- str_replace(breast_data$case, pattern ='1', replacement = "yes breast cancer")
+
+breast_data$bbd <- str_replace(breast_data$bbd, pattern ='0', replacement = "no bbd")
+breast_data$bbd <- str_replace(breast_data$bbd, pattern ='1', replacement = "benign disease")
+```
+
+Past and Current Smokers
+
+```{r}
+clean_breast_data <- breast_data
+
+# Past Smokers 
+breast_data$psmk <- str_replace(breast_data$psmk, pattern ='0', replacement = "never smoked in the past")
+breast_data$psmk <- str_replace(breast_data$psmk, pattern ='1', replacement = "has smoked in the past")
+
+# Current Smokers
+breast_data$csmk <- str_replace(breast_data$csmk, pattern ='0', replacement = "not smoking currently")
+breast_data$csmk <- str_replace(breast_data$csmk, pattern ='1', replacement = "currently a smoker")
+
+```
+
+
+
+# Plots 
+
+```{r}
+
+
+
+
+smoker_mean_data <- breast_data %>% 
+  group_by(case,psmk,csmk) %>% 
+  summarise(count = n(),
+            mean_count = count/1200)
+
+breast_data %>% 
+  ggplot() + 
+  geom_bar(aes(x = case, fill = case)) + 
+  facet_grid(psmk~csmk)
+
+smoker_mean_data %>% 
+  ggplot(aes(x = mean_count, y = mean_count, fill = case)) + 
+  geom_col() + 
+  facet_grid(psmk ~ csmk)
+
+
+```
+
+
+
+```{r, eval = F}
+
+# no_past_smoke <- breast_data %>% 
+#   filter(psmk == 0)
+# 
+# no_past_smoke %>% 
+#   ggplot() + 
+#   geom_bar(aes(x = bbd)) + 
+#   labs(
+#     title = "Comparing Benign and Malignant Tumors for Non Smokers",
+#     y = 'Count of Non Smokers'
+#   )
+# 
+# yes_past_smoke <- breast_data %>% 
+#   filter(psmk ==1)
+# 
+# yes_past_smoke %>% 
+#   ggplot() + 
+#   geom_bar(aes(x = bbd)) + 
+#   labs(
+#     title = "Comparing Benign and Malignant Tumors for Past Smokers",
+#     y = 'Count of Past Smokers'
+#   )
+```
+
+```{r}
+# facet past smokers by benign or malignant tumors
+breast_data %>% 
+  ggplot() + 
+  geom_bar(aes(x = psmk)) + 
+  facet_wrap(~bbd)
+
+# facet current smokers by benign or malignant tumors
+breast_data %>% 
+  ggplot() + 
+  geom_bar(aes(x = bbd, fill = bbd)) + 
+  facet_grid(psmk~csmk)
+
+```
+
+```{r}
+
+breast_data %>% 
+  ggplot() + 
+  geom_col(aes(x = bbd, y = alcohol)) + labs(
+    title = "Relationship between Alcohol Consumption and Patients Benign or Malignant Tumors"
+  )
+
+breast_data %>% 
+  group_by(bbd) %>% 
+  summarise(mean_alcohol = mean(alcohol),
+            count = n())
+
+```
+
+Age vs bbd Boxplot
+
+```{r}
+breast_data %>% 
+  ggplot(aes(x = bbd, y =age)) + 
+  geom_boxplot() + 
+  labs(
+    title = 'Boxplot of Ages being Diagnosed with BBD or Malignant Tumors',
+    y = 'Age',
+    x = 'Type of Tumor'
+  )
+```
+
+Alcohol Consumption vs BMI
+
+```{r}
+
+breast_data %>% 
+  ggplot() +
+  geom_point(aes( x = alcohol, y = bmi, color = case)) + 
+  facet_wrap(~case)
+
+```
+
+Family History vs BBD 
+
+```{r}
+
+breast_data %>% 
+  ggplot() + 
+  geom_bar(aes(x = bbd)) + 
+  facet_wrap(~famhx)
+
+breast_data %>% 
+  group_by(case, bbd, famhx) %>% 
+  summarise(count = n()) 
+
+
+```
+
+Age of First Birth vs BBD
+
+```{r}
+
+breast_data %>% 
+  ggplot() + 
+  geom_bar(aes(x = bbd, fill = afb),show.legend = F) + 
+  facet_wrap(~afb)
+
+```
+
+Alcohol Consumed vs Age colored by BBD
+
+```{r}
+
+breast_data %>% 
+  ggplot(aes(x = age, y = alcohol)) + 
+  geom_point(aes(color = case) )+ 
+  geom_smooth(aes(linetype = case, color = case), se = F)
+
+```
+

@@ -1,0 +1,43 @@
+---
+title: "Chi Sq Exercises"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Problem 1
+
+## Making the matrix
+
+```{r}
+age_satisfaction_matrix <- 
+  matrix(
+    c(
+      45,73,106,
+      82,168,153,
+      30,47,41,
+      17,16,12
+    ), 
+    ncol=4,
+    dimnames = 
+      list(c('<30', '30-49', '>50'),
+           c('Very', 'Somewhat', 'Not Too', 'Not at All'))
+  )
+
+age_satisfaction_matrix
+```
+
+## Hypothesis
+
+\begin{align*}
+H_0: &\ \text{Women's satisfaction with their appearance is not associated with age.} \\
+H_a: &\ \text{Women's satisfaction with their appearance is associated with age.}
+\end{align*}
+
+
+## Chi Squared Test of Independence
+
+```{r}
+chisq.test(age_satisfaction_matrix)
+```
+
+

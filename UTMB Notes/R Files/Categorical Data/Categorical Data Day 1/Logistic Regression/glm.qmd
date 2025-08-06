@@ -1,0 +1,129 @@
+---
+title: "GLM"
+author: "Jesus Rodriguez"
+format: html
+editor: 
+  markdown: 
+    wrap: 72
+---
+
+# Generalized Linear Model
+
+Components of a GLM - Random Component - Identifies the response
+variable Y and assumes a probability dbn for it - Systematic Component -
+Specifies the explanatory variables used as predictors in the model -
+Link Function - Describes the functional relation between the systematic
+component and the expected value of the random component
+
+## Load Necessary Libraries
+
+```{r}
+library(tidyverse)
+library(psych)
+```
+
+# Example
+
+![](images/Screenshot%202025-06-30%20105300.png)
+
+## Loading in the data
+
+```{r}
+
+evolution_data <- 
+  read.table(
+    "https://users.stat.ufl.edu/~aa/cat/data/Evolution.dat",header=TRUE
+    )
+
+```
+
+## Analysis
+
+```{r}
+n<-evolution_data$true+evolution_data$false
+
+fit<-
+glm(true/n~ideology,family=binomial,weights=n,data=evolution_data)
+
+summary(fit)
+```
+
+## Model
+
+The maximum likelihood (ML) fit of the logistic regression model is:\
+$$
+\text{logit}(\hat{P}(Y = 1)) = -1.757 + 0.494X
+$$
+
+The estimated effect of ideology is $\hat{\beta} = 0.494$ with a
+standard error (SE) of 0.051.
+
+# Exercise
+
+Horseshoe Crab Data
+
+![](images/Screenshot%202025-06-30%20112009.png)
+
+## Loading in Data
+
+```{r}
+
+horseshoe_crab_data <- 
+  read.table(
+    'https://users.stat.ufl.edu/~aa/cat/data/Crabs.dat', header = T
+  )
+
+```
+
+```{r}
+horseshoe_crab_data <- 
+  horseshoe_crab_data %>%
+  mutate(across(c(color, spine, y), as.factor))
+```
+
+## Modeling
+
+```{r}
+crab_model <-
+  glm(y~weight,family=binomial,data=horseshoe_crab_data)
+
+summary(crab_model)
+```
+
+![](images/Screenshot%202025-06-30%20113447.png)
+
+### Interpretation
+
+For a weight of 5.2kg, what is the probability that a crab has a
+satellite (ie what the probability y=1)?
+
+```{r}
+exp(-3.69+1.82*5.2) / 
+  (1 + exp(-3.69+1.82*5.2))
+
+```
+
+![](images/Screenshot%202025-06-30%20114237.png)
+
+![](images/Screenshot%202025-06-30%20114532.png)
+
+## Width Model
+
+```{r}
+crab_model_width <-
+  glm(y~width,family=binomial,data=horseshoe_crab_data)
+
+summary(crab_model_width)
+```
+
+### Confidence Intervals
+
+```{r}
+confint.default(crab_model_width)
+```
+
+What is the exponential of confint.defautl(.)?
+
+```{r}
+exp(confint.default(crab_model_width))
+```

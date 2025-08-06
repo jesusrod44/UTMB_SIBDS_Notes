@@ -1,0 +1,127 @@
+---
+title: "Data Visualization - 6/16/2025"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Load Necessary Libraries
+
+```{r, output = F, message = F, warning = F}
+library(tidyverse)
+```
+
+# Example Plots
+
+```{r}
+ggplot(
+  mpg,
+  aes(x = displ, y = hwy)
+) + 
+  geom_point(
+
+  ) 
+
+ggplot(
+  mpg,
+  aes(x = displ, y = hwy)
+) + 
+  geom_smooth(
+    method = 'loess'
+  ) 
+```
+
+```{r}
+ggplot(
+  mpg,
+  aes(x = displ, y = hwy)
+) + 
+  geom_smooth(
+    aes(linetype = drv, color = drv),
+    method = 'loess',
+    # show.legend = FALSE # this will remove the legend
+  ) + 
+  geom_point(
+    aes(color = drv)
+  )
+
+```
+
+Messing with facet_wrap() and facet_grid()
+
+```{r}
+ggplot(
+  data = mpg
+) + 
+  geom_point(
+    aes(x = displ, y = hwy, color = class)
+  ) + 
+  facet_wrap(~class, nrow = 2)
+```
+```{r}
+ggplot(
+  data = mpg
+) + 
+  geom_point(
+    aes(x = displ, y = hwy)
+  ) + 
+  facet_grid(drv ~ cyl)
+```
+Filtering in plots
+
+```{r}
+ggplot(
+  data = mpg,
+  aes(x = displ, y = hwy)
+) + 
+  geom_point(
+    aes(color = class)
+    ) + 
+  geom_smooth(
+    data = filter(mpg, class == "subcompact"), se = TRUE
+    )
+  
+```
+
+Different ways to make the same bar chart
+
+```{r}
+ggplot(data = diamonds) + 
+  geom_bar(aes(x = cut))
+
+ggplot(
+  diamonds
+) + 
+  stat_count(
+    aes(x = cut)
+  )
+
+ggplot(data = diamonds) + 
+  geom_bar(mapping = aes(x = cut, fill = clarity), position = "fill")
+
+ggplot(data = diamonds) + 
+  geom_bar(mapping = aes(x = cut, fill = clarity), position = "dodge")
+
+```
+Box Plots
+
+```{r}
+ggplot(mpg, aes(x = class, y = hwy)) +
+  geom_boxplot() + coord_flip()
+```
+
+```{r}
+new_zealand <- map_data('nz')
+```
+
+```{r}
+ggplot(new_zealand, aes(x = long, y = lat, group = group)) + geom_polygon(fill = 'white', color = 'black')
+
+new_zealand %>% 
+  ggplot(
+    aes(x = long, y = lat, group = group)
+  ) + 
+  geom_polygon(
+    fill = 'white', color = 'black'
+  )
+```
+

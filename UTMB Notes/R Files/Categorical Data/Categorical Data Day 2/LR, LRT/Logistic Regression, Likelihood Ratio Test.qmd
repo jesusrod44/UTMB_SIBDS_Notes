@@ -1,0 +1,237 @@
+---
+title: "Logistic Regression Day 2"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Libraries
+
+```{r}
+library(tidyverse)
+library(car)
+```
+
+# Example
+
+## Data
+
+```{r}
+horseshoe_crab_data <- 
+  read.table(
+    'https://users.stat.ufl.edu/~aa/cat/data/Crabs.dat', header = T
+  )
+```
+
+## Model
+
+```{r}
+crab_model_width <-
+  glm(y~width,family=binomial,data=horseshoe_crab_data)
+
+summary(crab_model_width)
+```
+
+## LR Test Statistic and p-value
+
+```{r}
+# test statistic
+summary(crab_model_width)$null - 194.45
+
+# df 
+172 - 171
+
+# p value
+1 - pchisq(31.30852, 1)
+
+```
+
+![](images/Screenshot%202025-07-01%20091954.png)
+
+# Indicator Variables
+
+![](images/Screenshot%202025-07-01%20092721.png)
+
+![](images/Screenshot%202025-07-01%20092743.png)
+
+# In Class Example
+
+```{r}
+marijuana_data <- 
+  read.table('https://users.stat.ufl.edu/~aa/cat/data/Marijuana.dat', header = T)
+```
+
+```{r}
+marijuana_model <- 
+  marijuana_data %>% 
+  glm(yes/(yes+no)~gender + race, 
+      weights = yes+no, 
+      family = binomial,
+      data = .)
+summary(marijuana_model)
+```
+
+Both of these p-values are both less than 0.05. It is reasonable to include those variables in a model to predict marijuana use in students in Dayton, Ohio.
+
+## Likelihood Ratio Test
+
+```{r}
+# LR Test Statistic 
+LR_test_statistic <- 12.752784  - 0.057982
+# LR df
+LR_df <- 3-1
+# pvalue
+1-pchisq(LR_test_statistic, LR_df)
+```
+
+If more than one X, the Likelihood Ratio test is testing the null that both the betas are 0 at the same time.
+
+\$ \beta\_1 = \beta\_2 = 0 \$
+
+Since the pvalue is less than 0.05 we reject the null, the alternative is that at least one of the betas has an effect.
+
+## How to know which beta has an effect
+
+![](images/Screenshot 2025-07-01 094732.png)
+
+```{r}
+
+Anova(marijuana_model)
+
+```
+A p-value less than 0.05 indicates that there is evidence of an association. 
+
+### Interpretation 
+
+Because both gender and race were statistically significant, this suggests that gender remains significant when controlling for race, and race remains significant when controlling for gender.
+
+# Exercise in Class
+
+## Data Cleaning
+```{r}
+horseshoe_crab_data <- 
+  horseshoe_crab_data %>%
+  mutate(across(c(color, spine, y), as.factor))
+```
+
+## Modeling with a Single Factor: Color
+```{r}
+crab_model_color <-
+  horseshoe_crab_data %>% 
+  glm(y~color,family=binomial,data=.)
+
+summary(crab_model_color)
+
+```
+Model Equation : 
+
+$$ 1.099 - 9.123*c_2 - 0.731*c_3 - 1.861*c_4 $$
+### Interpretation 
+
+To compare the difference between 1st and 4th color group, looked at difference 
+
+### Likelihood Ratio Test
+
+```{r}
+# Test Statistic
+LR_test_statistic <- 225.76 - 212.06
+
+# df 
+LR_df <- 172 - 169
+
+# p value
+pchisq(LR_test_statistic, LR_df, lower.tail = FALSE)
+
+```
+The Likelihood Ratio Test finds that color actually has an effect on whether a horseshoe crab can find a satellite. 
+
+### ANOVA
+
+```{r}
+Anova(crab_model_color)
+```
+We reject the null, color is shown to have a significant effect on a horseshoe crab's effect to find a satellite. 
+
+# NYT Example in Class
+
+```{r}
+race<-c(1,1,0,0)
+AZT<-c(1,0,1,0)
+symptoms<-c(14,32,11,12)
+n<-c(107,113,63,55)
+response<-matrix(c(symptoms,n-symptoms),ncol=2)
+AZT.glm<-
+glm(response~race+AZT,family=binomial(link="logit"))
+summary(AZT.glm)
+```
+
+## Interpretation 
+
+When controlling for race, AZT use is significantly important with AIDs symptoms. However, when controlling for AZT use, race is not significantly important. 
+
+Model Equation : 
+$$ logit[P(Y)] = −1.07357 + 0.05548𝑥 − 0.71946𝑧 $$
+
+-   The estimated effect of AZT is -0.720
+-   The estimated conditional odds ratio between immediate AZT use and development of AIDS symptoms equals $exp(-.720) = 0.49$
+-   For each race, the estimated odds of developing symptoms are half as high for those who took AZT immediately
+
+## ANOVA
+
+```{r}
+Anova(AZT.glm)
+```
+# Challenger Disaster Exercise
+
+```{r}
+challenger_data <- 
+  read.table(
+    'https://users.stat.ufl.edu/~aa/cat/data/Shuttle.dat',
+    header = T
+  )
+challenger_data <- 
+  challenger_data %>% 
+  mutate(across(c(TD),as.factor))
+
+# Flight, Temp, Thermal Distress (TD)
+```
+
+## Modeling
+
+```{r}
+
+challenger_model <- 
+  challenger_data %>% 
+  glm(TD~Temp, family = binomial, data =.)
+
+summary(challenger_model)
+
+```
+A summary of our model shows that temperature does have a significant effect on whether there is a thermal distress. 
+
+## Likelihood Ratio Test
+
+```{r}
+LR_test_statistic <- 28.267 - 20.315
+LR_df <- 22-21
+pchisq(LR_test_statistic, LR_df, lower.tail = F)
+```
+The likelihood ratio test does confirm that temperature does have a significant effect on the outcome of thermal distress. 
+
+## Estimating P(TD) at 31 degrees 
+
+This is our model equation: 
+
+$$ logit(\pi) = 15.0429 - 0.2322*t $$ 
+In order to estimate the probability that there is a TD as 31 degrees we can plug 31 in for t. 
+
+```{r}
+t <- 31
+15.0429 - 0.2322*t
+```
+
+## ANOVA
+
+```{r}
+Anova(challenger_model)
+```
+

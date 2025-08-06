@@ -1,0 +1,34 @@
+---
+title: "Logistic Regression"
+author: "Jesus Rodriguez"
+format: html
+---
+
+Logistic Regression: - Form of regression that allows the prediction of discrete variables by a mix of continuous and discrete predictors.
+
+-   The predictors do not have to be:
+    -   normally distributed,
+    -   linearly related,
+    -   or have equal variance in each group
+
+![](images/Screenshot%202025-06-30%20101233-01.png)
+
+# Example
+
+We have 189 inner city school children's reading scores and gender. Of these children only 59 (31.22%) were recommeneded for remedial reading classes while 130 (68.78%) were not. A legitimate research hypothesis posed to the data was: - the likelihood that an inner city school child is recommended for remedial reading instruction is related to both his/her reading score and gender
+
+# Logistic Regression Model
+
+The logit model:
+
+$$ ln[p/(1-p)] = \alpha + \beta X + e $$
+
+-   p is the probability that the event Y occurs, P(Y=1)
+-   p/(1-p) is the "odds ratio"
+-   ln\[p/(1-p)\] is the log odds ratio, or 'logit'
+
+![](images/Screenshot%202025-06-30%20102558.png)
+
+![](images/Screenshot%202025-06-30%20102810.png)
+
+![](images/Screenshot%202025-06-30%20102816.png)

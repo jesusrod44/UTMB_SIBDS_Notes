@@ -1,0 +1,85 @@
+---
+title: "Clustering in Health Data – Student Exercises"
+author: "Your Name"
+format: html
+---
+
+## Section 1: Clustering Foundations
+
+-   **Briefly define clustering in your own words and provide one healthcare-related example.**
+
+-   **Explain the difference between supervised and unsupervised learning.**
+
+-   **Why is scaling important before applying clustering algorithms?**
+
+## Section 2: K-Means Clustering in R
+
+```{r}
+# Load necessary libraries
+library(tidyverse)
+library(factoextra)
+library(cluster)
+```
+
+```{r}
+# Load and standardize USArrests data
+data("USArrests")
+scaled_us_arrests <- scale(USArrests)
+```
+
+```{r}
+# Set seed for reproducibility
+set.seed(123)
+
+# Run K-means for k = 2, 3, 4
+k2 <- kmeans(scaled_us_arrests, centers = 2, nstart = 25)
+k3 <- kmeans(scaled_us_arrests, centers = 3, nstart = 25)
+k4 <- kmeans(scaled_us_arrests, centers = 4, nstart = 25)
+```
+
+```{r}
+# Visualize K = 3 clusters
+fviz_cluster(k3, data = scaled_us_arrests)
+```
+
+```{r}
+# Determine optimal k using elbow and silhouette
+fviz_nbclust(scaled_us_arrests, kmeans, method = "wss") # Elbow method
+fviz_nbclust(scaled_us_arrests, kmeans, method = "silhouette") # Silhouette method
+```
+
+-   **Interpret what each cluster might represent in the context of crime data or a healthcare analogy.**
+
+## Section 3: Hierarchical Clustering in R
+
+```{r}
+# Compute distance matrix
+dist_matrix <- dist(scaled_us_arrests, method = "euclidean")
+
+# Complete linkage
+hc_complete <- hclust(dist_matrix, method = "complete")
+
+# Average linkage
+hc_average <- hclust(dist_matrix, method = "average")
+```
+
+```{r}
+# Plot dendrograms
+plot(hc_complete, main = "Complete Linkage Dendrogram")
+rect.hclust(hc_complete, k = 3, border = 2:4)
+
+plot(hc_average, main = "Average Linkage Dendrogram")
+rect.hclust(hc_average, k = 3, border = 2:4)
+```
+
+-   **Compare the clusters from hierarchical clustering to those from K-means.**
+
+-   **Which method provided more interpretable results? Why?**
+
+## Section 4: Reflection and Application
+
+-   **Reflect on a dataset from your project. What variables would you include to cluster subjects?**
+
+-   **Would K-means or hierarchical clustering be more appropriate for that application? Why?**
+
+-   **What are potential pitfalls in interpreting cluster outputs in healthcare settings?**

@@ -1,0 +1,261 @@
+---
+title: "Classification and Regression Trees (CART)"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Notes
+
+## What is a Decision Tree?
+
+![](Pictures/Screenshot 2025-07-14 091105.png)
+
+## Tree Based Methods
+
+![](Pictures/Screenshot 2025-07-14 091405.png)
+
+![](Pictures/Screenshot 2025-07-14 091411.png)
+
+## Basics of Decision Trees
+
+![](Pictures/Screenshot 2025-07-14 091418.png)
+
+## Baseball Salary Data
+
+![](Pictures/Screenshot 2025-07-14 091425.png)
+
+![](Pictures/Screenshot 2025-07-14 091105.png)
+
+### Details of Previous Figure
+
+![](Pictures/Screenshot 2025-07-14 091812.png)
+
+![](images/clipboard-305383905.png)
+
+### Terminology for Trees
+
+![](Pictures/Screenshot 2025-07-14 092126.png)
+
+![](Pictures/Screenshot 2025-07-14 092133.png)
+
+### Interpretation of Results
+
+![](Pictures/Screenshot 2025-07-14 092335.png)
+
+## Details of the Tree-Building Process
+
+![](Pictures/Screenshot 2025-07-14 092448.png)
+
+You can also choose to have the CART tree to be exhaustive.
+
+-   you have 500 terminal nodes, 1 for each subject in that study
+
+-   Not really done much (I think)
+
+![](Pictures/Screenshot 2025-07-14 092726.png)
+
+![](Pictures/Screenshot 2025-07-14 092735.png)
+
+![](Pictures/Screenshot 2025-07-14 092744.png)
+
+## Predictions
+
+![](Pictures/Screenshot 2025-07-14 093431.png)
+
+![](Pictures/Screenshot 2025-07-14 093417.png)
+
+![](Pictures/Screenshot 2025-07-14 093513.png)
+
+![](Pictures/Screenshot 2025-07-14 093554.png)
+
+![](Pictures/Screenshot 2025-07-14 093605.png)
+
+![](Pictures/Screenshot 2025-07-14 093612.png)
+
+![](Pictures/Screenshot 2025-07-14 093620.png)
+
+![](Pictures/Screenshot 2025-07-14 093625.png)
+
+![](Pictures/Screenshot 2025-07-14 093633.png)
+
+# Regression Trees in R
+
+## Load Necessary Libraries
+
+```{r}
+library(tidyverse) # essentials
+library(tree) # need for regression trees
+library(ISLR2) # hitters dataset
+```
+
+## Load the Hitters Data
+
+```{r}
+
+hitters_data <- Hitters
+head(hitters_data)
+str(hitters_data)
+```
+
+### Data Cleaning 
+
+```{r}
+# remove rows with missing values 
+hitters_data <- na.omit(hitters_data)
+```
+
+### Training and Testing Sets
+
+This code randomly splits the dataset `hitters_data` into:
+
+-   **50% training data** (`hitters_trainiing_data`)
+
+-   **50% testing data** (`hitters_testing_data)`
+
+This is a common first step in machine learning or predictive modeling.
+
+```{r}
+# set seed for reproducability
+set.seed(1)
+# this line creates a random sample of 50% of the row numbers 
+# from the dataset and stores it in the variable index
+index <- sample(nrow(hitters_data), nrow(hitters_data)*0.5)
+
+# keeps rows whose indices were sampled in index
+hitters_training_data <- 
+  hitters_data[index,]
+# keeps rows not in index
+# These are the observations that will be used to evaluate how well
+# the model performs on unseen data.
+hitters_testing_data <- 
+  hitters_data[-index,]
+```
+
+## Decision Tree
+
+### What's happening:
+
+-   A **regression tree** is being trained to predict **Salary**.
+
+-   `Salary ~ .` means: use **Salary** as the response variable and **all other variables** (`.`) as predictors
+
+-   `data = hitters_training_data` tells R to use your **training dataset** to build the tree.
+
+-   The result (the trained tree model) is saved in the variable `hitters_regression_tree`.
+
+### Behind the scenes:
+
+-    The `tree()` function comes from the **`tree` package**, and it's used for both **classification** and **regression trees**.
+
+-   Since `Salary` is numeric, R builds a **regression tree**, which splits the data to minimize the **residual sum of squares (RSS)** within each node.
+
+```{r}
+hitters_regression_tree <- tree(Salary ~ ., data = hitters_training_data)
+summary(hitters_regression_tree)
+```
+
+### Full Tree Without Pruning
+
+```{r}
+plot(hitters_regression_tree)
+text(hitters_regression_tree)
+```
+
+### MSE in Test Data
+
+```{r}
+mean((hitters_testing_data$Salary - predict(hitters_regression_tree, hitters_testing_data))^2)
+```
+
+## Trying out Pruning to Get a Better Tree
+
+```{r}
+cv <- cv.tree(hitters_regression_tree)
+plot(cv$size, cv$dev, type = 'b')
+```
+
+### Prune the Tree
+
+The best size is the size that gives the lowest dev value. However in this situation, 10 may be too exhaustive.
+
+```{r}
+# best size 
+cv$size[which.min(cv$dev)]
+```
+
+```{r}
+prune_regression_tree <- 
+  prune.tree(hitters_regression_tree, 
+             best = cv$size[which.min(cv$dev)])
+
+# MSE in test data
+mean((hitters_testing_data$Salary - predict(prune_regression_tree, hitters_testing_data))^2)
+```
+
+The performance (in terms of MSE) of the pruned tree in test data is similar to the tree without pruning
+
+```{r}
+plot(prune_regression_tree)
+text(prune_regression_tree)
+```
+
+### Baseball Data Continued. 
+
+![](Pictures/Screenshot 2025-07-14 101508.png)
+
+# Exercise
+
+## Load in the Carseat Dat
+
+```{r}
+carseat_data <- Carseats
+str(carseat_data)
+```
+
+## Split the Data 50/50 into Test and Training Sets
+
+```{r}
+# set seed for reproducability
+set.seed(1)
+# this line creates a random sample of 50% of the row numbers 
+# from the dataset and stores it in the variable index
+index <- sample(nrow(carseat_data), nrow(carseat_data)*0.8)
+
+# keeps rows whose indices were sampled in index
+carseat_training_data <- 
+  carseat_data[index,]
+# keeps rows not in index
+# These are the observations that will be used to evaluate how well
+# the model performs on unseen data.
+carseat_testing_data <- 
+  carseat_data[-index,]
+```
+
+## Fit a Regression Tree to the Training Set
+
+```{r}
+carseat_regression_tree <- 
+  tree(
+    Sales ~., data = carseat_data
+  )
+summary(carseat_regression_tree)
+```
+
+## Plot the Tree and Interpret the Results
+
+```{r}
+plot(carseat_regression_tree)
+text(carseat_regression_tree)
+```
+
+### Interpretation 
+
+ShelveLoc:ac (ie, the quality o the shelving location for the car seats at each site) is the most important factor in determining Sales
+
+-   a would mean Bad, b would mean Good, c would mean Medium
+
+-   If outcome is bad or medium (ac) , you get lumped to left side
+
+-   If outcome is good, you get lumped to right side
+
+If the price of the car is less than 105.5, given that the average age of the local population is less

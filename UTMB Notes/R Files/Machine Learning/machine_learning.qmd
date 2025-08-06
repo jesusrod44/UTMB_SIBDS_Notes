@@ -1,0 +1,455 @@
+---
+title: "Machine Learning"
+author: "Jesus Rodriguez"
+format: html
+---
+
+![](Pictures/Screenshot%202025-07-11%20090755.png)
+
+# Three Key Words
+
+Performance, Task, and Experience
+
+Machine Learning is the study of algorithms that:
+
+-   improve their performance P
+
+-   at some task T
+
+-   with experience E
+
+# Examples of Learning Problems
+
+Machine learning plays a key role in many areas of science, finance, and industry:
+
+-   Predict whether a patient, hospitalized due to a heart attack, will have a second heart attack. The prediction is to be based on demographic, diet, and clinical measurements for that patient
+
+    -   Task
+
+        -   Predict probability of heart attack
+
+    -   Performance
+
+        -   $(Probability - Outcome)^2$
+
+            -   Outcome is 0/1
+
+    -   Experience
+
+        |     | Clone/Outcome | Age | Sex | Job | BMI |
+        |-----|---------------|-----|-----|-----|-----|
+        | P1  |               |     |     |     |     |
+        | P2  |               |     |     |     |     |
+        | P3  |               |     |     |     |     |
+        | P4  |               |     |     |     |     |
+
+-   Predict the price of a stock in 6 months from now, on the basis of company performance measures and economic data
+
+-   Identify the numbers in a handwritten ZIP code, from a digitized image.
+
+-   Estimate the amount of glucose in the blood of a diabetic person, from the infrared absorption spectrum of the person's blood
+
+-   Identify the risk factors for prostate cancer, based on clinical and demographic variables
+
+# When Do We Use ML?
+
+ML is used when:
+
+-   Human expertise does not exist (navigating on Mars)
+
+-   Humans can't explain their expertise (speech recognition)
+
+-   Models must be customized (personalized medicine)
+
+-   Models are based on huge amounts of data (genomics)
+
+Learning isn't always useful:
+
+-   There is no need to "learn" to calculate payroll
+
+![](Pictures/Screenshot%202025-07-11%20092650.png)
+
+# Real World Applications
+
+Business
+
+-   Walmart data warehouse mined for advertising and logistics
+
+-   Credit card companies mined for fraudulent use of your card based on purchase patterns
+
+-   Netflix developed movie recommendation system
+
+Genomics
+
+-   Human genome project: collection of DNA sequences, microarray data
+
+Information Retrieval
+
+-   Terabytes of data on internet, multimedia information (video/audio files)
+
+Communication Systems
+
+-   Speech recognition, image analysis
+
+# Research Fields
+
+-   Statistics / Statistical Learning
+
+-   Data Mining
+
+-   Pattern Recognition
+
+-   Artificial Intelligence
+
+-   Databases
+
+-   Signal Processing
+
+# State of the Art Applications of Machine Learning
+
+## Autonomous Cars
+
+Nevada made it legal for autonomous cars to drive on roads in June 2011.
+
+As of 2013, four states (Nevada, Florida, California, and Michigan) have legalized autonomous cars
+
+![](Pictures/Screenshot%202025-07-11%20093434.png)
+
+![](Pictures/Screenshot%202025-07-11%20093441.png)
+
+## Learning of Object Parts
+
+![](Pictures/Screenshot%202025-07-11%20093450.png)
+
+![](Pictures/Screenshot%202025-07-11%20093524.png)
+
+## Machine Learning in Automatic Speech Recognition
+
+![](Pictures/Screenshot%202025-07-11%20093730.png)
+
+# Types of Learning
+
+Supervised (inductive) learning
+
+-   Given: training data + desired outputs (labels)
+
+Unsupervised learning
+
+-   Given: training data (without desired outputs)
+
+Reinforcement Learning
+
+-   Rewards from sequence of actions
+
+## Supervised Learning
+
+### Regression
+
+Given $(x_1,y_1), (x_2,y_2), ... , (x_n,y_n)$
+
+-   Learn a function $f(x)$ to predict $y$ given $x$
+
+    -   y is real-valued –\> regression
+
+![](Pictures/Screenshot%202025-07-11%20094218.png)
+
+### Classification
+
+Given $(x_1,y_1), (x_2,y_2), ... , (x_n,y_n)$
+
+-   Learn a function $f(x)$ to predict $y$ given $x$
+
+    -   y is categorical –\> classification
+
+![](Pictures/Screenshot%202025-07-11%20094430.png)
+
+### In Practice
+
+X can be multi-dimensional
+
+-   Each dimension corresponds to an attribute
+
+![](Pictures/Screenshot%202025-07-11%20094810.png)
+
+![](Pictures/Screenshot%202025-07-11%20094846.png)
+
+### Regression vs Classification
+
+Regression:
+
+-   Covers situation where Y is continuous (quantitative)
+    -   ie. predicting the value of the Dow in 6 months, predicting the value of a given house based on various inputs, etc.
+
+Classification:
+
+-   Covers situations where Y is categorical (qualitative)
+
+    -   ie. will the Dow be up or down in 6 months? Is this email spam or not?
+
+### Examples
+
+Email Spam:
+
+-   Predict whether an email is a junk email
+
+-   Classification
+
+Handwritten Digit Recognition
+
+-   Identify single digits 0\~9 based on images
+
+-   Classification
+
+Face Detection / Recognition
+
+-   Identify human faces
+
+-   Combination of classification and regression
+
+    -   First we need to know whether there is a human face here
+
+        -   Yes / No
+
+    -   Next, we want to put this little box around the face
+
+        -   This is a regression method
+
+        -   You want to determine the area of the face to outline it
+
+            -   Your output can be coordinate
+
+Speech Recognition
+
+-   Identify words spoken according to speech signals
+
+    -   Automatic voice recognition systems used by airline companies, automatic stock price reporting, etc.
+
+    -   Classification
+
+        -   Given an input, try to tell me what words this person is speaking
+
+### Models Showoff
+
+![](Pictures/Screenshot%202025-07-11%20100953.png)
+
+![](Pictures/Screenshot%202025-07-11%20101005.png)
+
+![](Pictures/Screenshot%202025-07-11%20101011.png)
+
+![](Pictures/Screenshot%202025-07-11%20101019.png)
+
+![](Pictures/Screenshot%202025-07-11%20101026.png)
+
+![](Pictures/Screenshot%202025-07-11%20101033.png)
+
+![](Pictures/Screenshot%202025-07-11%20101045.png)
+
+<https://playground.tensorflow.org/>
+
+## Unsupervised Learning
+
+![](Pictures/Screenshot%202025-07-11%20101646.png)
+
+The training data does not contain any output information at all (ie. unlabeled data)
+
+Viewed as the task of spontaneously finding patterns and structure in input data
+
+Viewed as a way to create a higher-level representation of the data and dimension reduction
+
+### Examples and Applications
+
+![](Pictures/Screenshot%202025-07-11%20101833.png)
+
+![](Pictures/Screenshot%202025-07-11%20101841.png)
+
+Given $x_1, x_2, ..., x_n$ (without labels)
+
+-   Output hidden structure behind the x's
+
+    -   ie, clustering
+
+![](Pictures/Screenshot%202025-07-11%20101856.png)
+
+Genomics application: group individuals by genetic similarity
+
+![](Pictures/Screenshot%202025-07-11%20101904.png)
+
+![](Pictures/Screenshot%202025-07-11%20101911.png)
+
+Independent component analysis - separate a combined signal into its original sources
+
+![](Pictures/Screenshot%202025-07-11%20101920.png)
+
+## Reinforcement Learning
+
+Given a sequence of states and actions with (delayed) rewards, output a policy
+
+-   Policy is a mapping from states –\> actions that tells you what to do in a given state
+
+Examples
+
+-   Game playing
+
+-   Robot in a maze
+
+-   Balance a pole on your hand
+
+-   [AI Learns to Walk](https://youtu.be/L_4BPjLBF4E)
+
+# The Supervised Learning Problem
+
+The basic premise of learning from data is the use of a set of observations to uncover an underlying process
+
+Suppose we observe that output space $Y_i$ and the input space $X_i = (X_{i1},...,X_{ip}) , i=1,...,n$
+
+We believe that there's is a relationship between Y and at least one of the X's
+
+We can model the relationship as: $Y_i = f(X_i) + \varepsilon_i$
+
+-   Where f is an unknown function and $\varepsilon$ is a random error (noise) term, independent of X with mean zero
+
+To allow the model to learn from data, we must have a few unknown parameter in $f(X_i)$
+
+-   ie, $f(X_i) = \beta_0 + \beta_1*X_i$
+
+Machine Learning is the study of algorithms that:
+
+-   improve their performance P
+
+-   at some task T
+
+-   with experience E
+
+How do we improve P with E?
+
+-   Derivate (Gradient descent) (?)
+
+# Practical Consideration
+
+## Predictive Accuracy vs Interpretability
+
+-   Even if the primary purpose of learning from the data is for prediction, it is often preferable to get predictions with a simple rather than a complicated model
+
+![](Pictures/Screenshot%202025-07-11%20110329.png)
+
+## Robustness vs Overfitting
+
+-   There are always two aspects to consider when designing a learning algorithm:
+
+    -   Try to fit the data well
+
+    -   Be as robust as possible
+
+-   The predictor that you have generated using your training data must also work well on new data
+
+-   Simple models tend to be more robust (no overfitting)
+
+## Training / Testing
+
+-   Typically set aside 75-80% of data to act as training data
+
+    -   This is the data the model is build upon
+
+-   Remaining 20-25% of data becomes testing data
+
+    -   This is data the model is evaluated upon
+
+-   Can also have separate validation data which is neither of the above and also from an entirely different source
+
+## Error decomposition
+
+Training Error vs Testing Error
+
+-   Training Error
+
+    -   Reflects whether the model learns from the data
+
+-   Testing Error
+
+    -   Reflects whether the predictor actually works on new data
+
+![](Pictures/Screenshot%202025-07-11%20110815.png)
+
+## K-Fold Cross Validation
+
+The test dataset in the train/test split is usually small and cannot accurately reflect the model performance
+
+K-fold cross validation is commonly used to solve this issue
+
+![](Pictures/Screenshot%202025-07-11%20111115.png)
+
+Hopefully we can use all the data for testing purpose, but we still keep the training data.
+
+# Feature Reduction
+
+## What is Feature Reduction?
+
+Feature reduction is a technique to reduce the number of features (independent variables) in the input data
+
+## Why Feature Reduction?
+
+Most machine learning and data mining techniques may not be effective for high-dimensional data
+
+-   Hard to interpret
+
+-   Curse of Dimensionality
+
+-   Query accuracy and efficiency degrade rapidly as the dimension increases
+
+The intrinsic dimension may be small
+
+For example, the number of genes responsible for a certain type of disease may be small
+
+![](Pictures/Screenshot%202025-07-11%20111822.png)
+
+## Major Techniques
+
+-   Feature Selection
+
+    -   ![](Pictures/Screenshot%202025-07-11%20111955.png)
+
+-   Feature Reduction (Dimension Reduction)
+
+    -   Try to combine all features together and give a new set of features that will be smaller than the original
+
+    -   ![](Pictures/Screenshot%202025-07-11%20112001.png)
+
+    -   After FR, the input feature is a new coordinate system, you cannot explain the results in terms of the original features
+
+-   Differences between the two
+
+    -   Feature Reduction
+
+        -   All original features are used
+
+        -   The transformed features are (usually) linear combinations of the original features
+
+    -   Feature selection
+
+        -   Only a subset of the original features are selected
+
+-   Ensemble Methods
+
+### Methods
+
+Feature Selection:
+
+-   Filtering Methods
+
+    -   Use fold change cut-off (Gene expression)
+
+    -   Use p-value cut-off
+
+    -   Rank variables and cut-off past a certain ranking
+
+-   Penalized Regression
+
+Feature Reduction
+
+-   PCA
+
+-   T-SNP
+
+-   Embedded Methods
+
+# Exercise: Handwritten Digit Recognition

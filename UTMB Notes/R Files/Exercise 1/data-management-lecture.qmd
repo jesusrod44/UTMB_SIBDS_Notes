@@ -1,0 +1,184 @@
+---
+title: "Lectures 1 and 2 on Data Management"
+author: "Alejandro Villasante"
+date: "2025-06-13"
+format: html
+editor: visual
+---
+
+## Data Management Packages
+
+We will use the **Tidyverse** collection: `readr`, `dplyr`, `tidyr`, `magrittr`, `lubridate`, `stringr`.
+
+Another useful package is **Hmisc**.
+
+```{r}
+#install.packages("tidyverse", dependencies=TRUE)
+#install.packages("Hmisc", dependencies=TRUE)
+library(tidyverse)
+library(Hmisc)
+```
+
+## Data Frames
+
+Data frames are rectangular datasets. They store columns (variables) and rows (observations).
+
+```{r}
+d <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/patient_pt1_dm.csv")
+View(d)
+class(d)
+class(as.data.frame(d))
+```
+
+## Subsetting Data Frames
+
+```{r}
+d[3,2]
+d[c(2,4), "age"]
+d[10,]
+d[,"pain"]
+d$age[2:3]
+```
+
+## Logical Subsetting
+
+```{r}
+d[d$age>60, c("age", "pain")]
+```
+
+## Functions
+
+```{r}
+seq(from=1, to=5, by=1)
+seq(10, 0, -2)
+```
+
+## Data Cleaning and Missing Values
+
+```{r}
+summary(d)
+describe(d)
+plot(describe(d))
+```
+
+### Replace suspicious values:
+
+```{r}
+d$age[d$age < 18 | d$age > 120] <- NA
+d$sex[d$sex == "12.2"] <- NA
+d[d == -99] <- NA
+d[d == -98] <- NA
+d[d == "not assessed"] <- NA
+```
+
+## dplyr Verbs
+
+-   `filter()`
+-   `select()`
+-   `arrange()`
+-   `mutate()`
+-   `summarize()`
+
+```{r}
+d %>%
+  filter(sex == "female", pain >= 9) %>%
+  select(age, pain) %>%
+  arrange(desc(sex), age) %>%
+  mutate(highpain = pain > mean(pain, na.rm=TRUE)) -> f40_small
+```
+
+## Grouping and Summarizing
+
+```{r}
+d %>%
+  group_by(docid) %>%
+  summarise(
+    n_pat = n(),
+    avg_age = mean(age, na.rm=TRUE),
+    n_stage_four = sum(cancerstage == "IV", na.rm=TRUE)
+  )
+```
+
+## Piping
+
+```{r}
+d %>%
+  filter(sex == "female" & age < 40) %>%
+  select(age, pain)
+```
+
+## Appending and Merging
+
+```{r}
+d2 <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/patient_pt2_dm.csv")
+d3 <- bind_rows(d, d2, .id="source")
+```
+
+### Joins
+
+```{r}
+d_doc <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/doctor_dm.csv")
+
+inner_join(d3.1, d_doc.1)
+left_join(d3.1, d_doc.1)
+full_join(d3.1, d_doc.1)
+```
+
+## Tidy Data
+
+```{r}
+dept %>%
+  pivot_longer(names_to="year", values_to="grad", -id)
+
+worms %>%
+  pivot_wider(names_from=feature, values_from=measure)
+```
+
+## Dates with `lubridate`
+
+```{r}
+library(lubridate)
+
+d <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/dates.csv")
+
+dates <- data.frame(
+  f1 = mdy(d$fmt1),
+  f2 = mdy(d$fmt2),
+  f3 = ymd(d$fmt3),
+  f4 = ymd(d$fmt4)
+)
+
+dates$decision_time <- mdy_hms(d$decision_time, tz = "US/Pacific")
+```
+
+## String Management
+
+```{r}
+centers <- read_csv("https://stats.idre.ucla.edu/stat/data/rdm/stats_centers.csv")
+centers <- unite(centers, col="citystate", CITY, STATE, sep=", ")
+```
+
+### Pattern Matching
+
+```{r}
+grep("STAT", centers$name, value=TRUE)
+sub("STAT", "STATISTICAL", centers$name)
+```
+
+## Functions and Looping
+
+```{r}
+trim_mean <- function(x) {
+  min_max <- c(min(x), max(x))
+  x <- x[! x %in% min_max]
+  mean(x)
+}
+```
+
+### Loop Example
+
+```{r}
+for (col in names(hsb)[-1]) {
+  hsb[[paste0("tm_", col)]] <- trim_mean(hsb[[col]])
+}
+```

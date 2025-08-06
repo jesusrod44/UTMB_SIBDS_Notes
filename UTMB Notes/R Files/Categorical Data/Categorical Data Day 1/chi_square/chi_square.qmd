@@ -1,0 +1,289 @@
+---
+title: "Chi-Square Test"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Categorical Data
+
+Categorical data is *counted*
+
+A set of data is said to be categorical (discrete) if the values belonging to the set are distinct and separate. Only a finite number of values is possible and the values cannot be subdivided meaningfully.
+
+Categorical data can be nominal or ordinal.
+
+Categorical data are not "numbers" therefore we don't think about means, medians, SD, etc... Categories are discrete data.
+
+We can instead summarize categorical data with numbers:
+
+-   \% within each group
+
+-   Average %
+
+## Nominal Data
+
+Nominal Data - There is no inherent order to the categories
+
+Examples:
+
+-   Gender
+
+-   Genotype
+
+-   Race/Ethnicity
+
+-   Religion
+
+-   Dead/Alive
+
+-   Hair Color
+
+## Ordinal Data
+
+Ordinal data - There is a natural order to the categories
+
+Examples:
+
+-   Cancer Stage
+
+-   Grade Level
+
+-   Income Level
+
+-   Degree of Agreement
+
+![](images/clipboard-735143051.png)
+
+# Chi-square Statistics
+
+The chi-square test is particularly well suited to analyzing nominal scale data
+
+Nominal data are counts of items or events
+
+Their analysis is sometimes referred to as enumeration statistical methods
+
+It is frequently desired to obtain a sample fo nominal scale data and to infer whether the population from which it came conforms to a specified theoretical distribution
+
+## Chi-square Goodness-of-Fit Example
+
+A plant geneticist may raise 100 progeny from a cross that is hypothesized to result in a 3:1 phenotype ratio of yellow-flowered to green-flowered plants
+
+Perhaps a ratio of 84 yellow : 16 green is observed, although out of this total of 100 plants, the geneticist's hypothesis would predict a ratio of 75 yellow : 25 green
+
+The question to be asked, then, is whether the observed frequencies deviate significantly from the frequencies expected if the hypothesis were true
+
+## Hypothesis
+
+The null hypothesis in this case is that the population whcih was sampled has a 3:1 ratio of yellow-flowered to green-flowered plants
+
+The alternative hypothesis would be that the population sampled has a flower-color ratio which is not 3 yellow : 1 green
+
+## Chi-square Statistic
+
+The chi-square statistic is a measure of how far a sample distribution deviates from a theoretical distribution
+
+![](images/clipboard-3962286935.png)
+
+$f_i$ is the frequency observed in class $i$, $\hat{f_i}$ is the frequency expected in class $i$ if the null hypothesis is true
+
+## Chi-square test
+
+Just as with every other type of statistical test, a chi-square test has a null and an alternative hypothesis
+
+You calculate a chi-square statistic and compare it to some critical value for the chi-square distribution for a given significant level
+
+You reject or fail to reject the null hypothesis based on either a p-value associated with the calculated value fo the test statistic or by comparing the calculated test statistic to the critical value found in a table
+
+## Example - continued
+
+Back to the yellow/green flower example
+
+100 observations are made
+
+![](images/clipboard-998544457.png)
+
+The critical value for the $\chi^2$ distribution with 1 degree of freedom and significance of 0.05 is 3.841
+
+The associated p-value with a $\chi^2$ statistic of 4.320 is 0.03767
+
+Thus, since $0.03767 < 0.05$ and $4.320 > 3.841$, we reject the null hypothesis and state that with 95% confidence we accept that the sample data came from a population not having a 3:1 ratio of yellow to green flowers
+
+# Chi-square Test in R
+
+```{r}
+x <- c(84,16)
+chisq.test(x, p=c(0.75,0.25))
+```
+
+# Chi-square Statistic
+
+Larger disagreement between observed and expected frequencies will result in a larger $\chi^2$ value
+
+Thus, this type of calculation is often referred to as a measure of goodness of fit
+
+A $\chi^2$ value of 0 indicates a perfect fit between the observed and the expected
+
+The test statistic generalizes for more than just 2 categories - for instance you could investigate a ratio of 12:7:4:1 for 4 different groups in the same fashion
+
+# Contingency Tables / Test of Independence
+
+In many situations, enumeration data are collected simultaneously for two variables
+
+It is desired to test the hypothesis that the frequencies of occurrence in the variance categories of one variable are independent of the frequencies in the second variable
+
+A contingency table is a way to arrange these observations
+
+Each table has *r* rows and *c* columns
+
+There are said to be *r x c* cells
+
+The null hypothesis for contingency table testing is that the frequencies of observations found in the rows are independent of the frequencies of observations found in the columns
+
+The most common procedure for analyzing contingency table data is by using a chi-square statistic
+
+For the goodness of fit analysis previously mentioned, the $\chi^2$ statistic was based on $f_i$
+
+In a contingency table, we have at least 2 variables under consideration, so the $\chi^2$ statistic is based on $f_{ij}$ which is the observed frequency in each cell
+
+![](images/clipboard-3745879541.png)
+
+-   $\hat{f_{ij}}$ refers to the expected frequency in row $i$ column $j$ if the null hypothesis is true
+
+# Example
+
+The hair color and gender of 300 people were noted
+
+Researchers would like to know if hair color is independent of gender in the population sampled
+
+$$
+H_o: \text{Human hair color is independent of gender in the population sampled}
+$$
+
+$$
+H_a: \text{Human hair color is NOT independent of gender in the population sampled}
+$$
+
+![![](images/clipboard-399009656.png)](images/clipboard-3404955211.png)
+
+## If we were to do by hand
+
+![](images/clipboard-1580139966.png)
+
+$$
+= 0.3103 + 1.3611 + 4.2667 + 0.0533 + 0.1552 + 0.6806 + 2.1333+ 0.0267 $$ $$ = 8.987 $$ $$v = (r-1)(c-1) = (2-1)(4-1) = 3$$ $$\chi^2_{0.05,3} = 7.815 $$ $$ \text{p-value} = 0.029
+$$
+
+Since $0.029 < 0.05$ and $8.987 > 7.815$ we reject $H_o$
+
+## R Results
+
+Crafting the hair color example data in R
+
+```{r}
+hair_color_matrix <- 
+  # byrow is FALSE by default
+  # - have to enter data in going top to bottom
+  #   (from column to column)
+  matrix(c(32,55,43,65,16,64,9,16),
+         ncol=4,
+         dimnames=list(
+           c("Male","Female"),
+           c("Black","Brown","Blonde","Red")))
+hair_color_matrix
+```
+
+Chi-square test in R
+
+```{r}
+chisq.test(hair_color_matrix)
+```
+
+Our p-value is $< \alpha$ , therefore we reject the null hypothesis and conclude hat hair color is not independent of gender
+
+# Fisher Exact Test
+
+If any of the cells have a count of 5 or less, a chi-square test is not valid
+
+In such cases, a Fisher Exact test should be used instead
+
+fisher.test() is the R function to do so
+
+## Explanation
+
+There is one problem with the chi-square test, which is that the sampling distribution of the test statistic has an approximate chi-square distribution. The larger the sample size is, the better this approximation becomes, and in large samples the approximation is good enough to not worry about the fact that it is an approximation. However, in small samples, the approximation is not good enough, making significance tests of the chi-square distribution inaccurate. This is why you often read that to use the chi-square test, the expected frequencies in each cell must be greater than 5. When the expected frequencies are greater than 5, the sampling distribution is probably close enough to a perfect chi-square distribution for us not to worry. However, when the expected frequencies are too low, it probably means that the sample size is too small and that the sampling distribution of the test statistic is too deviant from a chi-square distribution to be of any use.
+
+Fisher came up with a method for computing the exact probability of the chi-square statistic that is accurate when sample sizes are small. This method is called Fisher’s exact test.
+
+## 5th Grade Explanation
+
+### What’s the Problem with the Chi-Square Test?
+
+The **chi-square test** is a way to check if two things are related — like if people’s favorite color depends on their age group.
+
+But there’s a small problem:\
+The chi-square test works best when we have **lots of data** (a big sample size). That’s because the math behind it is only *approximately* right — it’s kind of like using a shortcut that usually gets you close to the right answer, but not always.
+
+### Why Do People Say “Expected Counts Must Be Greater Than 5”?
+
+When you do a chi-square test, you’re comparing what you *expected* to happen with what actually happened.\
+If the **expected number in any group is too small** (like less than 5), the shortcut math starts to break down, and the answer might be wrong.
+
+So, the rule of thumb is:
+
+-   Make sure every expected number is at least 5, or else be careful using the chi-square test.
+
+### What If We Have a Small Sample?
+
+If your sample is small and the expected numbers are low, the chi-square test might not be accurate.
+
+That’s where **Fisher’s exact test** comes in!
+
+Instead of using a shortcut, **Fisher's test** calculates the *exact* answer — like doing the long, correct math instead of guessing.
+
+It works well when your sample is small and gives a reliable result.
+
+## Example
+
+Extracorporeal membrane oxygenation (EcMO) is a potentially life-saving procedure that is used to treat newborn babies who suffer from severe respiratory failure. An experiment was conducted in which 29 babies were treated with EcMO and 10 babies were treated with conventional medical therapy (CMT). Among the 5 babies that died, 4 were treated with CMT and among the 34 babies that survived, 6 were treated with CMT. The data is listed in the table below.
+
+![](images/clipboard-1502567431.png)
+
+This requires the use of Fisher’s exact test as 2 of the cell counts are less than 5.
+
+### Creating the Data
+
+```{r}
+baby_data <- 
+  matrix(
+    c(4,6,1,28),
+    ncol=2,
+    byrow=T,
+    dimnames=list(
+      c("CMT","EcMO"),
+      c("Die","Live")))
+baby_data
+```
+
+### Hypothesis
+
+Researchers wish to investigate whether *survival depends on treatment* using a 1% level of significance. Thus,
+
+$$
+H_o: \text{survival is independent of treatment}
+$$
+
+$$
+H_a: \text{Survival IS dependent on treatment}
+$$
+
+## Fisher Test in R
+
+```{r}
+fisher.test(baby_data)
+```
+
+## Interpretation
+
+The p-value we get is 0.01102, since this is greater than our level of significant (1%), we fail to reject our null hypothesis.
+
+We conclude that survival and treatment are independent of each other.

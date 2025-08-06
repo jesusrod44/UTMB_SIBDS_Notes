@@ -1,0 +1,323 @@
+---
+title: "Data Management Exercises 1"
+author: "Jesus Rodriguez"
+format: pdf
+---
+
+# 1. Calculating
+
+## The sum of 100.1, 234.9, and 12.01
+
+```{r}
+100.1 + 234.9 + 12.01
+```
+## The square root of 256
+
+```{r}
+sqrt(256)
+```
+
+## Calculate the 10-based logarithm of 100, and multiply the result with the cosine of π. Hint: see ?log and ?pi
+
+```{r}
+log(100, 10) * cos(pi)
+```
+## Calculate the cumulative sum (’running total’) of the numbers 2,3,4,5,6. 
+```{r}
+cumsum(c(2,3,4,5,6))
+```
+
+## Calculate the cumulative sum of those numbers, but in reverse order. Hint: use the rev function.
+
+```{r}
+rev(cumsum(c(2,3,4,5,6)))
+```
+## Find 10 random numbers between 0 and 100, rounded to the nearest whole number (Hint: you can use either sample or a combination of round and runif).
+
+```{r}
+round(runif(10, 0, 100), digits = 0)
+sample(100, 10)
+```
+# Simple Objects
+
+Type the following code, which assigns numbers to objects x and y. x <- 10 y <- 20
+
+```{r}
+x <- 10
+y <- 20
+```
+
+## Calculate the product of x and y
+
+```{r}
+x * y 
+```
+## Store the result in a new object called z
+
+```{r}
+z <- x*y
+```
+
+## Inspect your workspace by typing ls(), and by clicking the Environment tab in Rstudio, and find the three objects you created.
+
+```{r}
+ls()
+```
+## Make a vector of the objects x, y and z. Use this command, myvec <- c(x,y,z)
+
+```{r}
+my_vector <- c(x,y,z)
+
+```
+
+## Find the minimum, maximum, length, and variance of myvec
+
+```{r}
+min(my_vector)
+max(my_vector)
+length(my_vector)
+var(my_vector)
+```
+
+## Remove the myvec object from your workspace
+
+```{r}
+rm(my_vector)
+```
+
+# Working with a Single Vector
+
+The numbers below are the first ten days of rainfall amounts in 1996. Read them into a vector using the c() function. 0.1 0.6 33.8 1.9 9.6 4.3 33.7 0.3 0.0 0.1 
+
+```{r}
+rainfall <- c(0.1, 0.6, 33.8, 1.9, 9.6, 4.3, 33.7, 0.3, 0.0, 0.1)
+```
+
+
+Answer the following questions:
+
+## What was the mean rainfall, how about the standard deviation?
+
+```{r}
+mean(rainfall)
+sd(rainfall)
+
+```
+## Calculate the cumulative rainfall (’running total’) over these ten days. Confirm that the last value of the vector that this produces is equal to the total sum of the rainfall.
+
+```{r}
+cumsum(rainfall)
+
+sum(rainfall)
+```
+## Which day saw the highest rainfall (write code to get the answer)?
+
+```{r}
+which.max(rainfall)
+```
+# Scripts 
+
+This exercise will make sure you are able to make a ’reproducible script’, that is, a script that will allow you to repeat an analysis without having to start over from scratch. First, set up an R script, and save it in your current working directory.
+
+# To quote or not to quote 
+
+# Working with two vectors
+
+You have measured five cylinders, their lengths are: 2.1, 3.4, 2.5, 2.7, 2.9 and the diameters are : 0.3, 0.5, 0.6, 0.9, 1.1 Read these data into two vectors (give the vectors appropriate names).
+
+```{r}
+cylinder_lengths <- c(2.1, 3.4, 2.5, 2.7, 2.9)
+cylinder_diameter <- c(0.3, 0.5, 0.6, 0.9, 1.1)
+```
+
+## Calculate the correlation between lengths and diameters (use the cor function).
+
+```{r}
+cor(cylinder_lengths, cylinder_diameter)
+```
+## Calculate the volume of each cylinder (V = length * pi * (diameter / 2)^2).
+
+```{r}
+# Volume = length*pi*(diameter/2)^2
+
+cylinder_volume <- cylinder_lengths * pi * (cylinder_diameter/2)^2
+
+cylinder_volume
+```
+## Calculate the mean, standard deviation, and coefficient of variation of the volumes.
+
+```{r}
+mean(cylinder_volume)
+
+sd(cylinder_volume)
+
+sd(cylinder_volume)/mean(cylinder_volume)
+
+```
+## Assume your measurements are in centimetres. Recalculate the volumes so that their units are in cubic millimetres. Calculate the mean, standard deviation, and coefficient of variation of these new volumes.
+
+```{r}
+cylinder_volume_mm <- cylinder_volume*10
+
+mean(cylinder_volume_mm)
+
+sd(cylinder_volume_mm)
+
+sd(cylinder_volume_mm)/mean(cylinder_volume_mm)
+
+```
+You have measured the same five cylinders, but this time were distracted and wrote one of the measurements down twice: 
+
+$$2.1, 3.4, 2.5, 2.7, 2.9$$
+
+and the diameters are: 
+
+$$0.3, 0.5, 0.6, 0.6, 0.9, 1.1$$
+Read these data into two vectors (give the vectors appropriate names). As above, calculate the correlation between the vectors and store in a new vector. Also generate a vector of volumes based on these vectors and then calculate the mean and standard deviations of the volumes. Note that some steps result in errors, others in warnings, and some run perfectly fine. Why were some vectors created and others were not?
+
+```{r}
+cylinder_lengths_error <- c(2.1, 3.4, 2.5, 2.7, 2.9)
+cylinder_diameter_error <- c(0.3, 0.5, 0.6, 0.6, 0.9, 1.1)
+```
+
+## Calculate the correlation between lengths and diameters (use the cor function).
+
+```{r, error = T}
+cor(cylinder_lengths_error, cylinder_diameter_error)
+```
+## Calculate the volume of each cylinder (V = length * pi * (diameter / 2)^2).
+
+```{r}
+# Volume = length*pi*(diameter/2)^2
+
+cylinder_volume_error <- cylinder_lengths_error * pi * (cylinder_diameter_error/2)^2
+
+cylinder_volume_error
+```
+## Calculate the mean, standard deviation, and coefficient of variation of the volumes.
+
+```{r}
+mean(cylinder_volume_error)
+
+sd(cylinder_volume_error)
+
+sd(cylinder_volume_error)/mean(cylinder_volume_error)
+
+```
+
+# Alphabet Aerobics 1
+
+For the second question, you need to know that the 26 letters of the Roman alphabet are conveniently accessible in R via letters and LETTERS. These are not functions, but vectors that are always loaded.
+
+## Read in a vector that contains “A”, “B”, “C” and “D” (use the c() function).
+
+```{r}
+four_letters <- c('A','B','C','D')
+
+rep(four_letters, each = 3)
+
+rep(four_letters, 3)
+```
+
+## Draw 10 random letters from the lowercase alphabet, and sort them alphabetically (Hint: use sample and sort). The solution can be one line of code.
+
+```{r}
+sort(sample(letters, 10))
+```
+## Draw 5 random letters from each of the lowercase and uppercase alphabets, incorporating both into a single vector, and sort it alphabetically.
+
+```{r}
+all_case_letters <- c(letters, LETTERS)
+```
+
+```{r}
+sort(sample(all_case_letters, 5))
+```
+## Repeat the above exercise but sort the vector alphabetically in descending order.
+
+```{r}
+sort(sample(all_case_letters, 5), decreasing = TRUE)
+```
+# Comparing and Combining Vectors
+
+Inspect the help page union, and note the useful functions union, setdiff and intersect. These can be used to compare and combine two vectors. Make two vectors :
+
+```{r}
+x <- c(1,2,5,9,11)
+y <- c(2,5,1,0,23)
+```
+
+Experiment with the three functions to find solutions to these questions.
+
+## Find values that are contained in both x and y
+
+```{r}
+intersect(x,y)
+```
+## Find values that are in x but not y (and vice versa)
+
+```{r}
+# In x, but not in y
+setdiff(x,y)
+
+# In y, but not in x
+setdiff(y,x)
+```
+## Construct a vector that contains all values contained in either x or y, and compare this vector to c(x,y).
+
+```{r}
+union(x,y)
+c(x,y)
+```
+
+union(x,y) contains all the values contained in either x or y, but in c(x,y), if there is a value that is both in x and y, it will repeat. 
+
+This causes c(x,y) to be a longer vector
+
+# Into the Matrix
+
+## Construct a matrix with 10 columns and 10 rows, all filled with random numbers between 0 and 1.
+
+```{r}
+# creating a matrix that will have 100 total observations -- 10 cols * 10 rows = 100 -- and having the only numbers in be between 0 and 1
+matrix_100 <- matrix(runif(100, min = 0, max = 1), nrow = 10, ncol = 10)
+
+```
+
+## Calculate the row means of this matrix (Hint: use rowMeans). Also calculate the standard deviation across the row means (now also use sd).
+
+```{r}
+# calculating the rows means of the matrix
+rowMeans(matrix_100)
+
+# calculating the standard deviation of the row means of the matrix
+sd(rowMeans(matrix_100))
+```
+## Now remake the above matrix with 100 columns, and 10 rows. Then calculate the column means (using, of course, colMeans), and plot a frequency diagram (a ’histogram’) using hist. We will see this function in more detail in a later chapter, but it is easy enough to use as you just do hist(myvector), where myvector is any numeric vector (like the column means). What sort of shape of the histogram do you expect? Now repeat the above with more rows, and more columns.
+
+```{r}
+# remaking the matrix with 100 cols instead
+matrix_1000 <- matrix(runif(1000, min = 0, max = 1), nrow = 10, ncol = 100)
+```
+
+```{r}
+## calculating column means with colMeans
+colMeans(matrix_1000)
+
+## plot a histogram using hist
+
+# histogram of entire matrix 
+hist(matrix_1000)
+
+# histogram of column means
+hist(colMeans(matrix_1000))
+```
+I'd expect the means to be somewhat normal with mean = 0.5
+
+# Packages
+
+```{r}
+library(car)
+```
+# Save Your Work 
+

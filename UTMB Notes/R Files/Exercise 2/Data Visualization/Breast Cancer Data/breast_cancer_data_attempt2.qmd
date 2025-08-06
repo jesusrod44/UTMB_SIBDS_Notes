@@ -1,0 +1,99 @@
+---
+title: "breast_cancer_attempt_2"
+format: html
+---
+
+# Load Necessary Libraries 
+
+```{r, warning= F, output= F, message = F}
+library(tidyverse)
+library(Hmisc)
+library(readxl)
+```
+
+# Loading in Data 
+
+```{r}
+breast_data <- read_excel("Data/BREAST.DAT.xls")
+head(breast_data)
+```
+
+# Data Cleaning 
+
+## Making Categorical Variables as Factors
+
+```{r}
+breast_data <- breast_data %>% 
+  mutate(case = as.factor(case), 
+         bbd = as.factor(bbd),
+         famhx = as.factor(famhx),
+         pmh = as.factor(pmh),
+         csmk = as.factor(csmk),
+         psmk = as.factor(psmk))
+```
+
+# Plots 
+
+## Alcohol Consumption vs Cases
+
+```{r}
+
+breast_data %>% 
+  ggplot() + 
+  geom_col(aes(x = bbd, y = alcohol)) + labs(
+    title = "Relationship between Alcohol Consumption and Patients Benign or Malignant Tumors"
+  )
+
+mean_alcohol_breast_data <- breast_data %>% 
+  group_by(case, bbd, psmk, csmk) %>% 
+  summarise(mean_alcohol = mean(alcohol),
+            count = n())
+breast_data %>% 
+  group_by(case,psmk) %>% 
+  summarise(count = n()) 
+
+breast_data %>% 
+  group_by(case,csmk) %>% 
+  summarise(count = n()) 
+
+26 / 54
+
+mean_alcohol_breast_data %>% 
+  ggplot() + 
+  geom_col(aes(x = bbd, y = mean_alcohol))
+
+```
+## Case vs BMI 
+
+```{r}
+
+breast_data %>% 
+  ggplot() + 
+  geom_col(aes(x = case, y = bmi)) + labs(
+    title = "Relationship between Alcohol Consumption and Patients Benign or Malignant Tumors"
+  )
+
+mean_bmi_breast_data <- breast_data %>% 
+  group_by(case) %>% 
+  summarise(mean_bmi = mean(bmi),
+            count = n())
+mean_bmi_breast_data %>% 
+  ggplot() + 
+  geom_col(aes(x = case, y = mean_bmi))
+
+splom(breast_data)
+
+```
+
+## Family History vs BBD
+
+
+```{r}
+ggplot(breast_data, aes(x = famhx, fill = bbd)) +
+  geom_bar(position = "dodge") +
+  labs(x = "Family History (0 = No, 1 = Yes)",
+       y = "Proportion",
+       fill = "BBD Status (0 = No, 1 = Yes)",
+       title = "Family History by Benign Breast Disease") 
+```
+

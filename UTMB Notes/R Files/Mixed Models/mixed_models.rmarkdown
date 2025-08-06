@@ -1,0 +1,984 @@
+---
+title: "Mixed Models"
+author: "Jesus Rodriguez"
+format: html
+---
+
+
+# Load Necessary Libraries
+
+There's more but I don't want to move them here
+
+
+```{r}
+library(tidyverse)
+library(lme4)
+library(lmerTest)
+```
+
+
+
+# Linear Model Assumptions
+
+-   Existence
+-   **Independence**
+-   Linearity
+    -   Association is linear
+    -   If not, we will have to transform x to make association linear
+-   Homoscedasticity (Equal Variance)
+    -   Variance is assumed to be constant
+-   **Normality**
+
+Single response is measured on the study unit
+
+Model the fixed effects
+
+# Motivation
+
+Patient level observations are not independent as within a given doctor patients are more similar
+
+Units sampled at the highest level (in our example, doctors) are independent
+
+This issue is found in hierarchical, clustered and longitudinal data
+
+# Clustered Data
+
+Longitudinal data are clustered.
+
+It can be considered a special case of clustered data.
+
+In longitudinal studies the clusters are composed of the repeated measurements obtained from a single individual at different occasions
+
+-   Observations within a cluster will typically exhibit positive correlation and this correlation must be accounted for in the analysis
+
+-   There is also a temporal order- the first measurement within a cluster necessarily comes before the second measurement etc.
+
+There are data that are clustered or cluster-correlated. Example:
+
+-   when intact groups are randomized to health interventions (like group-randomized trials)
+
+-   random sampling of naturally occurring groups in the population households, hospital wards, neighborhoods, and schools
+
+-   data on the health outcome of interest are simultaneously obtained either from multiple raters or from different measurement instruments
+
+-   These are single-level clustering examples
+
+# Examples of correlated data
+
+Clustered data
+
+-   subjects (level-1) within clusters (level-2)
+
+-   ie. student within classroom, classroom within school; patient within clinics, clinics within hospitals...
+
+Longitudinal data
+
+-   repeated measures over time (level-1) within individuals (level-2)
+
+# LM to GLMM ![](Screenshot%202025-07-08%20091746.png)
+
+# Fixed Factor
+
+A variable in the regression model whose possible levels (ie levels-0 are the only \[factors\] of interest
+
+Gender, age, marital status, days of the week and education are fixed factors
+
+# Random Factor
+
+A variable in regression model whose levels are regarded as a random "sample" from some large population of levels
+
+Subjects, litters, observers, families and households are random factors
+
+The random factor is included to account for the effect of natural heterogeneity among subjects on the prediction of the outcome
+
+# When in doubt
+
+Location, treatments, clinics, exposures, and time may be considered as either fixed or random factors, depending on the contents of the study
+
+Answer the question:
+
+-   *If I was able to replicate the study, would I want a given factor to have the exact same categories/values as observed in the current study?*
+
+-   **Yes:** treat the factor as fixed
+
+-   **No:** treat the factor as random
+
+# Linear Mixed Effects Model
+
+LME explicitly distinguish between-subject and within-subject sources of variability (without necessarily having to explicitly specify the covariance pattern as is the case in fixed effects)
+
+The **induced** random effects covariance structure can often be described with relatively few parameters, regardless of the number and timing of the measurement occasions
+
+# General Data Layout
+
+![](Screenshot%202025-07-08%20092832.png)
+
+The data pictured above is in long format. Typically, most software need data to be converted to long format.
+
+# Model with random intercepts (and slopes)
+
+![](Screenshot%202025-07-08%20093017.png)
+
+Little $b$ is what is being varied across components
+
+![](Screenshot%202025-07-08%20093157.png)
+
+![](Screenshot%202025-07-08%20093206.png)
+
+# Advantages of Mixed Models
+
+-   Multilevel, Hierarchical linear, Linear mixed models
+
+-   Explicitly models individual change across time
+
+-   Does not require same number of observations per subject
+
+-   Time can be continuous
+
+-   Can specify covariance - structure
+
+-   Can be extended to higher-level - models (repeated measures - within observations within - clusters, etc.)
+
+-   Generalizes to non-normal data
+
+# Questions to Answer
+
+-   Is a model that incorporates subject-specific effects more appropriate than a model that ignores subject-specific effects?
+
+    -   Yes – a model that incorporates **subject-specific** **effects** is more appropriate when **observations are not independent**, such as in **clustered** or **longitudinal** data.
+
+    -   This violation of the **independence assumption** in a standard linear model makes **linear mixed-effects models** more suitable. These models include **random effects** to account for the correlation among observations within the same subject or cluster.
+
+-   If random effect is needed, in what form?
+
+    -   The **form** of the random effect depends on the data structure.
+
+    -   For simple clustered or repeated measures data: **random intercept** may be enough
+
+    -   If you suspect the relationship between predictors and outcomes varies by subject: **random slopes** may also be appropriate
+
+What is an estimated fixed effect?
+
+-   An **estimated fixed effect** is the **average effect** of a predictor (covariate) on the outcome across the entire population or dataset.
+
+-   "Fixed factors" are variables whose levels are the **only ones of interest** in the study (ie. gender, treatment, age group)
+
+-   The model estimates one coefficient (fixed effect) per level (or constrast) of the variable
+
+-   For example:
+
+    -   If "Treatment" is a fixed effect, the estimated fixed effect tells you the average difference in outcome between treatments, **holding other variables constant**, across all subjects
+
+-   Fixed effects help answer population-level questions like:
+
+    -   *"What is the overall effect of treatment A compared to treatment B?"*
+
+## Realistic Example using lmer()
+
+This will clarify:
+
+-   When subject-specific effects matter
+
+-   What form random effects can take
+
+-   How to interpret estimated fixed effects
+
+### Load Necessary Libraries and Data
+
+
+```{r, warning = F, message = F}
+library(lme4)
+data("sleepstudy")
+head(sleepstudy)
+```
+
+
+-   Subject: individual participant (random effect)
+
+-   Days: number of days of sleep deprivation (fixed effect)
+
+-   Reaction: reaction time (responses)
+
+### Fit Linear Mixed-Effects Models
+
+Model 1: Random Intercept Only
+
+
+```{r, output = F, message = F, warning = F}
+model1 <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+summary(model1)
+
+```
+
+
+Model 2: Random Intercept and Slope
+
+
+```{r, output = F, message = F, warning = F}
+model2 <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
+summary(model2)
+
+```
+
+
+### Understand the Output
+
+Summary of 'model2' :
+
+
+```{r, echo = F}
+summary(model2)
+```
+
+
+### Why use mixed models at all?
+
+
+```{r}
+lm_model <- lm(Reaction ~ Days, data = sleepstudy)
+summary(lm_model)
+```
+
+
+You'll find it **ignores correlation** within subjects – violating independence.
+
+This answers:
+
+-   Is a model that incorporates subject-specific effects more appropriate?
+
+    -   **Yes**, because repeated measurements on the same subject are **not independent**.
+
+### Visualize the Difference
+
+
+```{r}
+library(ggplot2)
+ggplot(sleepstudy, aes(x = Days, y = Reaction, group = Subject, color = Subject)) +
+  geom_point() +
+  geom_line(aes(y = predict(model1)), linetype = "dashed") +
+  labs(title = "Random Intercepts Model: All Slopes Are Equal")
+
+```
+
+```{r}
+library(ggplot2)
+ggplot(sleepstudy, aes(x = Days, y = Reaction, group = Subject, color = Subject)) +
+  geom_point() +
+  geom_line(aes(y = predict(model2)), linetype = "dashed") +
+  labs(title = "Random Intercepts Model: Individual-Specific Slopes")
+
+```
+
+
+# Variance-Covariance Structure
+
+Random intercept and random slope model implies a compound symmetry (CS)
+
+![](Screenshot%202025-07-08%20101209.png)
+
+Covariances are the same between any weeks
+
+Random slope allows deviation from this structure
+
+# Likelihood-Ratio Tests
+
+Maximum Likelihood
+
+-   Maximization of likelihood directly
+
+-   Good for estimates of coefficients, comparison of models
+
+Restricted Maximum Likelihood (REML)
+
+-   Generalization of dividing by degrees of freedom
+
+-   Estimates of variances less biased
+
+# Drug Plasma Levels and Clinical Response Example
+
+Reisby et al (1977) examined the relationship between Imipramine (IMI) and Despramine (DMI) plasma levels and clincal response in 66 depressed inpatients
+
+Outcome: Hamilton Depression Score (HD)
+
+Depression is often classified into two types: non-endogenous depression, which is associated with some tragic life event such as the death of a close friend or family member, or endogenous depression, which is not a result of any specific event. Antidepressant medications are held to be more effective for endogenous depression. In this sample, 29 patients were diagnosed as non-endogenous, and 37 patients were endogenous.
+
+![](Screenshot%202025-07-08%20103037.png)
+
+![](Screenshot%202025-07-08%20103113.png)
+
+## Load Necessary Libraries and Data
+
+
+```{r, message = F, output = F, warning = F}
+library(multilevelmod)
+library(tidyverse)
+```
+
+```{r, warning = F, message = F}
+# see original data
+head(riesby)
+```
+
+
+Notice that the data is already in the long format
+
+
+```{r, warning = F, message = F, output = F}
+# use the condensed version for our analysis
+riesby_data <-  read_csv("riesby.csv")
+```
+
+
+## Exploratory Analysis
+
+### How many unique subjects are recorded in the data?
+
+
+```{r}
+length(unique(riesby_data$id))
+```
+
+
+### Boxplot of hamd by week.
+
+How do the depression scores vary by week?
+
+
+```{r}
+boxplot(hamd~week, data=riesby_data, main = "Distribution of hamd by week")
+```
+
+
+### Converting the Data to be in Wide Format
+
+
+```{r}
+library(tidyverse)
+riesby_wide_data <- 
+  riesby_data %>% 
+  pivot_wider(
+    names_from = week, # Column whose values will become new column names
+    values_from = hamd # Column providing the values for the new columns
+  )
+
+```
+
+
+### Correlation and Scatter Plots
+
+#### GGally Package
+
+'ggpairs()' is familar with wide formatted data
+
+
+```{r, warning = F, output = F, message = F}
+library(GGally)
+```
+
+```{r, warning = F, message = F}
+ggpairs(
+  riesby_wide_data,
+  columns = 5:10
+)
+```
+
+
+#### Psych Package
+
+
+```{r, output = F, warning = F, message = F}
+library(psych)
+```
+
+```{r}
+pairs.panels(
+  riesby_wide_data[
+    c('0',
+      '1',
+      '2',
+      '3',
+      '4',
+      '5')])
+```
+
+
+### Generating Interaction Plots
+
+Long data is alright for generating interaction plots
+
+
+```{r, warning = F, message = F}
+# interaction plots for all subjects
+interaction.plot(
+  riesby_data$week, 
+  riesby_data$id, 
+  riesby_data$hamd, 
+  legend = F, 
+  col=c(1:nrow(riesby_wide_data)),
+  main = "Interaction Plot for all Subjects")
+```
+
+```{r, warning = F, message = F}
+# stratify by endog
+endog0 <-  subset(riesby_data, endog==0)
+endog1 <-  subset(riesby_data, endog==1)
+
+# interaction plot for strata where endog == 0
+interaction.plot(
+  endog0$week, 
+  endog0$id, 
+  endog0$hamd, 
+  legend = F, 
+  col=c(1:nrow(riesby_wide_data)),
+  main = "Interaction Plot where Subjects are endog == 0")
+# interaction plot for strata where endog == 1
+interaction.plot(
+  endog1$week, 
+  endog1$id, 
+  endog1$hamd, 
+  legend = F, 
+  col=c(1:nrow(riesby_wide_data)),
+  main = "Interaction Plot where Subjects are endog == 1")
+```
+
+
+## Full Model
+
+### Load Necessary Libraries
+
+
+```{r}
+library(lme4)
+library(lmerTest)
+```
+
+
+### Modeling
+
+We will try to make some models using the lme4 and lmerTest packages
+
+#### Full Model - REML
+
+Include intercept and week as random, use REML method (default)
+
+
+```{r}
+hamd_full_model <- 
+  lmer(
+    hamd~
+      1+week*endog+(1+week|id), 
+    REML=F, data=riesby_data)
+```
+
+
+Check convergence using various algorithms
+
+
+```{r}
+allFit(hamd_full_model)
+```
+
+
+Summary of Full Model
+
+
+```{r}
+summary(hamd_full_model)
+```
+
+
+#### Random Intercept - REML
+
+Include only intercept as random, use REML method (default)
+
+
+```{r}
+hamd_random_intercept_model <-
+  lmer(
+    hamd~
+      1+week+endog+week:endog+(1|id), 
+    REML=F, 
+    data=riesby_data)
+
+summary(hamd_random_intercept_model)
+```
+
+
+#### Test Random Slope - REML
+
+
+```{r}
+anova(hamd_random_intercept_model, hamd_full_model, refit = F)
+```
+
+
+Selected random effects:
+
+-   **random intercept + random slope**
+
+
+```{r}
+# fit main effects model with intercept and slope as random
+hamd_main_model <-  lmer(hamd~1+week+endog+(1+week|id), REML=F, data=riesby_data)
+summary(hamd_main_model)
+```
+
+
+#### Select Fix Effect - ML
+
+Compare models using Maximum Likelihood
+
+
+```{r}
+anova(hamd_main_model, hamd_full_model, refit=T)
+```
+
+
+Gain in fit is not significant, maybe lets not include the interaction term
+
+#### Fit Final Model - ML
+
+Fixed effects: week + endog Random effects: intercept + week
+
+
+```{r, output = F, warning = F, message = F}
+hamd_final_model <- 
+  lmer(
+    hamd ~
+      1+week+endog+ (1+week|id), 
+    data = riesby_data,
+    REML = F)
+
+summary(hamd_final_model)
+```
+
+
+##### Interpret Fixed and Random Effects
+
+
+```{r, echo = F, warning = F, message = F}
+summary(hamd_final_model)
+```
+
+###### Fixed Effects 
+
+Similar to the linear regression:
+
+-   intercept: the average of hamd scores for week 0 among group (endog = 0)
+-   week: average weekly decrease of hamd scores (negative slope)
+-   endog: average differences in hamd score, between groups (1 vs 0) adjusting for week
+
+###### Random Effects 
+
+Each of the random effects has an associated variance (and standard deviation) estimate
+
+Tells the extend to which hamd score for particular individual varied around the fixed intercept and slope
+
+Negative correlation tells those with higher intercept have lower slope
+
+#### Model Ignore the Correlation
+
+
+```{r}
+hamd_ind_lm <- 
+  lm(hamd ~
+       1 + week + endog, 
+     data = riesby_data)
+
+summary(hamd_ind_lm)
+```
+
+You are at more risk of detecting more significant effects from this model, (from ignoring the independence structure)
+
+We know we need to account for independence
+
+If we don't, we will be misled. We run the possibility of calling effects significant when they probably are not
+
+# In-Class Activity (Dental Data File)
+
+## Loading in Data
+
+
+```{r, warning = F, message = F, output = F}
+dental_data <- 
+  read_csv('dental data.csv')
+```
+
+
+## Exploratory Analysis
+
+### Converting to Long Format
+
+
+```{r}
+dental_long_data <- 
+  dental_data %>% 
+  pivot_longer(
+    cols = 4:7,
+    names_to = "age",
+    values_to = "value"
+  )
+```
+
+
+### Cleaning 
+
+
+```{r}
+dental_long_data <- dental_long_data %>%
+  mutate(
+    # from the age column, remove values where 'age' appears
+    # then take the result of that and make it numeric
+    age = as.numeric(str_remove(age, "age")), 
+    sex = factor(sex),
+    newid = factor(newid)
+  )
+```
+
+
+
+### Boxplot 
+
+Distribution of value by age: 
+
+-   We can see that there is a positive trend with age and value
+
+
+```{r}
+boxplot(value~age, data=dental_long_data,
+        main = "Distribution of value by age")
+```
+
+
+Distribution of value by sex: 
+
+-   It looks like males have a higher values on average than females
+
+
+```{r}
+boxplot(value~sex, data = dental_long_data, 
+        main = "Distribution of value by sex")
+```
+
+
+### Matrix Plots and Correlations
+
+
+```{r, message = F, warning = F}
+ggpairs(
+  dental_data[c('sex',
+                'age8',
+                'age10',
+                'age12',
+                'age14')]
+)
+```
+
+### Interaction Plots 
+
+Long data is alright for generating interaction plots
+
+
+```{r}
+interaction.plot(
+  dental_long_data$age, 
+  dental_long_data$newid, 
+  dental_long_data$value,
+  legend = F, 
+  col = c(1:nrow(dental_data))
+)
+```
+
+
+
+## Modeling 
+
+### Linear Model
+
+We will test if the interaction term is significant by making two models:
+-   One with the interaction term
+-   One with just the main effects
+
+
+```{r}
+lm_dental_model <- 
+  lm(
+    value ~ age*sex, dental_long_data
+  )
+
+summary(lm_dental_model)
+
+lm_no_interaction_dental_model <- 
+  lm(
+    value ~ age+sex, dental_long_data
+  )
+
+summary(lm_no_interaction_dental_model)
+```
+
+
+Comparing models to see if the interaction term is significant
+
+
+```{r}
+
+anova(lm_dental_model, lm_no_interaction_dental_model, test = "LR")
+
+```
+
+
+The Linear Model does not show that the interaction term is significant.
+
+### Mixed Models
+
+#### Random Intercept and Slope for Age
+
+This first model includes intercept and age as random
+
+
+```{r}
+mixed_dental_model <- 
+  lmer(
+    value~
+      age*sex + (1 + age|newid),
+    dental_long_data
+  )
+
+summary(mixed_dental_model)
+
+```
+
+
+Checking convergence using algorithms 
+
+
+```{r}
+allFit(mixed_dental_model)
+```
+
+
+#### Random Intercept - REML
+
+Include only intercept as random, use REML method (default)
+
+This model also includes that interaction term for age and sex. 
+
+
+```{r}
+dental_random_intercept_model <-
+  lmer(
+    value~
+      age*sex+ (1|newid), 
+    REML=T, 
+    data=dental_long_data)
+
+summary(dental_random_intercept_model)
+```
+
+
+#### Test Random Slope 
+
+
+```{r}
+anova(dental_random_intercept_model, mixed_dental_model, refit = F)
+```
+
+The model with random slope is not significantly better than the model with only random intercept. (p = 0.5556)
+
+##### Calculating the ICC based on the random intercept model 
+
+These numbers were given from the estimated variance of the random intercept model
+
+
+```{r}
+ICC = 3.299 / (3.299 + 1.922)
+ICC
+```
+
+
+#### Testing Main Effects
+
+##### Main Effect Model with Random Age Slope and Intercept
+
+
+```{r}
+main_dental_model <- 
+  lmer(
+    value~
+      age+sex+(1|newid),
+    dental_long_data
+  ) 
+
+summary(main_dental_model)
+```
+
+
+##### Select Fixed Effect - ML
+
+Compare models using Maximum Likelihood
+
+
+```{r}
+anova(main_dental_model, dental_random_intercept_model, refit=T)
+```
+
+
+Gain is significant, we should include the interaction term age*sex!!!
+
+Also gain is significant when we refit the models with ML instead of REML!
+
+### Final Model 
+
+Our final model will include only a random intercept and the interaction term between age and sex
+
+
+```{r}
+final_dental_model <- 
+  lmer(
+    value ~ 
+      age*sex + (1|newid),
+    REML = F,
+    dental_long_data
+  )
+
+summary(final_dental_model)
+```
+
+I'm not 100% sure if this is the right final model...
+
+# GLM in Mixed Models
+
+![](Screenshot%202025-07-08%20091746.png)
+
+![](Screenshot%202025-07-09%20105038.png)
+
+# Modality Data
+
+![](Screenshot%202025-07-09%20105221.png)
+
+Outcome is binary (0/1)
+
+Subjects are measured at repeated times (repeated measures)
+
+We have repeated measures from same subject nested in same subject but also have subjects nested in a stimulation group (think classroom, hospital, etc.)
+
+## Loading in Data
+
+
+```{r}
+acc_data <- read_csv('acc_dummy_data.csv')
+head(acc_data)
+
+# structure of the data
+str(acc_data)
+```
+
+
+## Random Effects - Ignoring Stimulation Variable
+
+
+```{r}
+acc_model_ignore_stimulation <- 
+  glmer(
+    acc ~
+      modality+(1+modality|PID),
+    acc_data, 
+    family = 'binomial'
+  )
+
+summary(acc_model_ignore_stimulation)
+```
+
+
+## Random Effects - Including Nesting Within Stimulation
+
+In this model, two cross random effects are being modeled:
+
+-   (1 + modality \| PID):
+    -   Random intercept for each participant (PID)
+    -   Random slope for modality per participant. This allows participants to differ not only in baseline accuracy, but also in how strongly modality affects them.
+-   (1 + modality \| stim):
+    -   Random intercept, but now for each stimulus (stim)
+    -   This allows each stimulus to have its own baseline difficulty and its own modality effect
+
+So, this model allows for both:
+
+-   Individual differences across participants and stimuli
+
+-   Differences in how modality affects each participant and each stimulus
+
+
+```{r}
+acc_full_model <- 
+  glmer(
+    acc ~
+      modality + (1+modality|PID) + (1+modality|stim),
+    acc_data,
+    family = 'binomial'
+  )
+
+summary(acc_full_model)
+```
+
+
+## Comparing Models
+
+
+```{r}
+anova(acc_model_ignore_stimulation, acc_full_model, refit = F)
+```
+
+
+We get a p-value less than 0.05, we can continue further testing with the full model.
+
+## Interpretation
+
+
+```{r}
+# Right now just want to focus on Random and Fixed Effects section
+summary(acc_full_model)
+```
+
+```{r}
+exp(fixef(acc_full_model))
+```
+
+
+exp(fixef(acc_full_model)) Interpretation :
+
+-   The baseline odds of being correct are \~2.18 to 1
+
+-   The odds of being correct in Audiovisual modality are \~4.18 times higher than in the baseline modality
+
+### Summary: Interpretation
+
+Stimuli and participants vary in both their baseline performance and how much modality helps.
+
+Audiovisual presentation gives a huge, significant boost to accuracy: over 4× the odds of being correct.
+
+exp(fixef()) turns log-odds coefficients into odds ratios, which are easier to interpret.
+
+## Ignore All Clustering - No Random Effects
+
+
+```{r}
+acc_model_ignore_clustering <- 
+  glm(
+    acc ~ 
+      modality, 
+    data = acc_data, 
+    family = "binomial"
+  )
+
+summary(acc_model_ignore_clustering)
+```
+
+```{r}
+exp(coef(acc_model_ignore_clustering))
+```
+
+
+# Summary
+
+![](Screenshot 2025-07-09 112649.png)
+

@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.548">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jesus Rodriguez">
+
+<title>Random Forests</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="random_forests_files/libs/clipboard/clipboard.min.js"></script>
+<script src="random_forests_files/libs/quarto-html/quarto.js"></script>
+<script src="random_forests_files/libs/quarto-html/popper.min.js"></script>
+<script src="random_forests_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="random_forests_files/libs/quarto-html/anchor.min.js"></script>
+<link href="random_forests_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="random_forests_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="random_forests_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="random_forests_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="random_forests_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="fullcontent">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Random Forests</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Jesus Rodriguez </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="problem-definition" class="level1">
+<h1>Problem Definition</h1>
+<p>Random Forest:</p>
+<ul>
+<li>Learning ensemble consisting of a bagging of un-pruned decision tree learners with a randomized selection of features at each split</li>
+</ul>
+</section>
+<section id="decision-trees" class="level1">
+<h1>Decision Trees</h1>
+<p>Decision trees are the individual learners that are combined</p>
+<p>Recall that CART is a greedy, top-down binary, recursive partitioning that divides feature space into sets of disjoint regions.</p>
+<ul>
+<li><p>Region should be pure with respect to response variable</p></li>
+<li><p>Simple model is fit in each region - majority vote for classification</p></li>
+</ul>
+</section>
+<section id="cart" class="level1">
+<h1>CART</h1>
+<p><img src="images/clipboard-2628531315.png" class="img-fluid"></p>
+</section>
+<section id="what-is-a-random-forest" class="level1">
+<h1>What is a Random Forest?</h1>
+<p>A powerful new approach to data exploration, data analysis, and predictive modeling</p>
+<p>Has its roots in</p>
+<ul>
+<li><p>CART</p></li>
+<li><p>Learning ensembles, committees of experts, combining models</p></li>
+<li><p>Bootstrap Aggregation (Bagging)</p></li>
+</ul>
+</section>
+<section id="what-random-forests-offer" class="level1">
+<h1>What Random Forests Offer</h1>
+<p>Data visualization for high dimensional data (many columns)</p>
+<p>Clustering</p>
+<p>Anomaly, outlier, and error detection</p>
+<p>Analysis of small sample data (small numbers in group of interest)</p>
+<p>Automated identification of important predictors</p>
+<p>Explicit missing value imputation (for use by other tools)</p>
+<p>Generation of strong (accurate) predictive models</p>
+</section>
+<section id="what-exactly-is-a-random-forest" class="level1">
+<h1>What exactly is a Random Forest?</h1>
+<p>A random forest is a collection of CART-like trees following specific rules for</p>
+<ul>
+<li><p>Tree growing</p></li>
+<li><p>Tree combination</p></li>
+<li><p>Self-testing</p></li>
+<li><p>Post-processing</p></li>
+</ul>
+</section>
+<section id="rf-algorithm" class="level1">
+<h1>RF Algorithm</h1>
+<p>Let <span class="math inline">\(N_{trees}\)</span> be the number of trees to build</p>
+<p>For each of <span class="math inline">\(N_{trees}\)</span> iterations</p>
+<ol type="1">
+<li>Select a new boostrap sample from training set</li>
+<li>Grow an un-pruned tree on the bootstrap sample</li>
+<li>At each internal node, randomly select <span class="math inline">\(m_{try}\)</span> predictors and determine the best split using only these predictors</li>
+<li>Do NOT perform cost complexity pruning. Save tree as is, along side those build thus far</li>
+</ol>
+<p>Output overall prediction as the average response (regression) or the majority vote (classification) from all individually trained trees</p>
+<section id="rf-flow-chart" class="level2">
+<h2 class="anchored" data-anchor-id="rf-flow-chart">RF Flow Chart</h2>
+<p><img src="images/clipboard-128690103.png" class="img-fluid"></p>
+</section>
+</section>
+<section id="practical-considerations" class="level1">
+<h1>Practical Considerations</h1>
+<p>Splits are chosen according to a purity measure:</p>
+<ul>
+<li><p>squared error (regression), Gini index or deviance (classification)</p></li>
+<li><p>How to select <span class="math inline">\(N_{trees}\)</span> ?</p>
+<ul>
+<li>Build trees until the error no longer decreases</li>
+</ul></li>
+<li><p>How to select <span class="math inline">\(m_{try}\)</span>?</p>
+<ul>
+<li>Try the recommended defaults, half of them and twice them and pick the best</li>
+</ul></li>
+</ul>
+</section>
+<section id="rf-tree-growing" class="level1">
+<h1>RF Tree Growing</h1>
+<p>Trees are grown using binary partitioning (each parent node is split into no more than two children)</p>
+<p>Each tree is grown at least partially at <em>random</em></p>
+<ul>
+<li><p>Randomness is injected by growing each tree on a different random subasample of the training data</p></li>
+<li><p>Randomness is injected into the split selection process so that the splitter at any node is determined partly at random</p></li>
+</ul>
+</section>
+<section id="rf-split-selection" class="level1">
+<h1>RF Split Selection</h1>
+<p>First select a small subset of available variables at random</p>
+<ul>
+<li><p>Actually a bootstrap subsample</p></li>
+<li><p>Typically we select about <span class="math inline">\(\sqrt{K}\)</span> when there are <span class="math inline">\(K\)</span> is the total number of predictors available</p></li>
+<li><p>If we have 500 columns of predictors we will select only about 23</p></li>
+<li><p>We split our node with the best variable among the 23, not the best variable among the 500</p></li>
+<li><p>Radically speeds up tree growing process</p></li>
+</ul>
+<p>The best splitter from the eligible random subset is used to split the node in question</p>
+<ul>
+<li><p>Splitter might be the best overall, but probably not</p></li>
+<li><p>Splitter might still be a fairly good splitter</p></li>
+<li><p>Splitter may also be not very helpful</p></li>
+</ul>
+<p>If the splitter is not very good we just end up with two children that are essentially alike</p>
+<ul>
+<li><p>ie, we might split of GENDER when there is little difference between males and females</p></li>
+<li><p>Means that the essential work has been deferred to lower in the tree</p></li>
+</ul>
+</section>
+<section id="rf-tree-evolution" class="level1">
+<h1>RF Tree Evolution</h1>
+<p>Once a node is split on the best eligible splitter the process is repeated in its entirety on each child node</p>
+<p>A new list of eligible predictors is selected at random for each node</p>
+<p>With a large number of predictors the eligible predictor set will be quite different from node to node</p>
+<p>Important variables will make it into the tree (eventually)</p>
+<p>Explains in party why the trees must be grown out to absolute maximum full size</p>
+<p>Aim for terminal nodes with one data record</p>
+</section>
+<section id="can-a-single-random-tree-be-any-good" class="level1">
+<h1>Can a single random tree be any good?</h1>
+<p>Surprisingly the answer is yes!</p>
+<p>This is true even if we split every node completely at random</p>
+<ul>
+<li>By making the eligible set contain just one randomly selected splitter</li>
+</ul>
+<p>We are not saying that anyone would wnat to use a single random tree for prediction</p>
+<p>But these trees do have some weak predictive power</p>
+<section id="why-are-single-random-trees-predictive" class="level2">
+<h2 class="anchored" data-anchor-id="why-are-single-random-trees-predictive">Why are single random trees predictive?</h2>
+<p>A single tree in an RF can be predictive because it is a form of nearest neighbor classifier</p>
+<p>One of the oldest and robust of the machine learning technologies nearest neighbor prediction is completely model free</p>
+<p>A good nearest neighbor system should achieve an error rate about twice that of the theoretically best model</p>
+<ul>
+<li><p>If the best possible model is correct for 90% of all cases it is wrong for 10%</p></li>
+<li><p>Nearest neighbor should then be correct for 80% and wrong for 20%</p></li>
+</ul>
+</section>
+</section>
+<section id="rf-prediction-mechanism" class="level1">
+<h1>RF Prediction Mechanism</h1>
+<p>Grow many trees. Recommend 500 but for large data sets 150 or so may be sufficient</p>
+<p>Each tree casts a vote at its terminal nodes. For a binary target the vote will be YES or NO</p>
+<p>Count up the YES votes. This is the RF score and the percent YES votes received is the predicted probability</p>
+<p>Very simple mechanism</p>
+<p>Alternatives developed by Jerome Friedman</p>
+<ul>
+<li><p>Optimally reweight the trees via regularized regression (lasso)</p></li>
+<li><p>Combines best trees and drops a large percentage</p></li>
+</ul>
+</section>
+<section id="rf-self-testing" class="level1">
+<h1>RF Self-Testing</h1>
+<p>Each tree is grown on about 63% of the original training data (due to the bootstrap sampling process)</p>
+<p>This 37% of the data is available to test any single tree</p>
+<ul>
+<li>Will be a different 37% for each tree</li>
+</ul>
+<p>Use this left out data, named “Out of Bad” or OOB to calibrate performance of each tree</p>
+<p>Use OOB data to also keep a running tab on how often each record is classified correctly when it belongs to OOB All performance statistics reported by RF are based on OOB calculations</p>
+</section>
+<section id="small-samples" class="level1">
+<h1>Small Samples</h1>
+<p>RF self-testing is similar to a cross-validation that is repeated possibly hundreds of times, each time with different random partitioning of the data</p>
+<p>Allows self-tested models even on samples with small numbers of the record types of interest (ie, Fraud)</p>
+</section>
+<section id="advantages-of-rf" class="level1">
+<h1>Advantages of RF</h1>
+<p>High levels of predictive accuracy delivered automatically</p>
+<ul>
+<li><p>Only a few control parameters to experiment with</p></li>
+<li><p>Strong for both regression and classification</p></li>
+</ul>
+<p>Resistant to overtraining (overfitting) - generalized well to new data</p>
+<p>Trains rapidly even with thousands of potential predictors</p>
+<ul>
+<li>No need for prior feature (variable) selection</li>
+</ul>
+<p>Diagnositcs pinpoint multivariate outliers</p>
+<p>Offers a revolutionary new approach to clustering using tree-based between-record distance measures</p>
+<p>Build on CART inspired trees and thus</p>
+<ul>
+<li>results invariant to monotone transformations of variables</li>
+</ul>
+</section>
+<section id="key-innovations" class="level1">
+<h1>Key Innovations</h1>
+<p>Method intended to generate a large number of substantially different models</p>
+<ul>
+<li><p>Randomness introduced in two simultaneous ways</p></li>
+<li><p>By row: records selected for training at random with replacement (as in bootstrap resampling of the bagger)</p></li>
+<li><p>By column: candidate predictors at any node are chosen at random and best splitter selected from the random subset</p></li>
+</ul>
+<p>Each tree is grown out to maximal size and left unpruned</p>
+<ul>
+<li><p>Trees are deliberately overfit, becoming a form of nearest neighbor predictor</p></li>
+<li><p>Experiments convincingly show that pruning these trees hurt performance</p></li>
+<li><p>Possibly overfit individual trees combine to yield properly fit ensembles</p></li>
+</ul>
+<p>Self-testing possible even if all data is used for training</p>
+<ul>
+<li><p>Only 63% of available training data will be used to grow any <em>one tree</em></p></li>
+<li><p>A 37% portion of training data always unused</p>
+<ul>
+<li>Unused portion of training data is known as Out-of-Bag (OOB) data and provides an ongoing dynamic assessment of model performance</li>
+</ul></li>
+<li><p>Allows fitting to small data sets without explicitly holding back any data for testing</p></li>
+<li><p>All training data is used cumulatively in training, but only a 63% portion used at any one time</p>
+<ul>
+<li>Similar to repeated cross-validation but unstructured</li>
+</ul></li>
+</ul>
+<p>Intensive post processing of data to extract more insight into data</p>
+<ul>
+<li><p>Most important is introduction of distance metric between any two data records:</p></li>
+<li><p>The more similar two records are the more often they will land in same terminal node of a tree</p></li>
+<li><p>With a large number of different trees simly count the number of times they co-locate in same leaf nodes</p></li>
+<li><p>Distance metric can be used to construct dissimilarity matrix input into hierarchical clustering</p></li>
+</ul>
+</section>
+<section id="combining-trees" class="level1">
+<h1>Combining Trees</h1>
+<p>Ultimately in modeling our goal is to produce a single score, prediction, forecast, or class assignment</p>
+<p>The motivation for generating multiple models is the hope that by somehow combining models results will be better than if we relied on a single model</p>
+<p>When multiple models are generated they are normally combined by</p>
+<ul>
+<li><p>Voting in classification problems, perhaps weighted</p></li>
+<li><p>Averaging in regression problems, perhaps weighted</p></li>
+</ul>
+</section>
+<section id="random-forests-and-uncorrelated-trees" class="level1">
+<h1>Random Forests and Uncorrelated Trees</h1>
+<p>Combining trees via averaging or voting will only be beneficial if the trees are different from each other</p>
+<p>In original bootstrap aggregation paper Breiman noted bagging worked best for high variance (unstable) techniques</p>
+<ul>
+<li>If results of each model are near identical, little is to be gained by averaging</li>
+</ul>
+<p>Resampling of the bagger from the training data intended to induce differences in trees</p>
+<ul>
+<li>Accomplished essentially varying the weight on any data record</li>
+</ul>
+</section>
+<section id="bootstrap" class="level1">
+<h1>Bootstrap</h1>
+<p>Bootstrap sample is fairly similar to taking a 50% sample from the original training data</p>
+<p>If you grow many trees each based on a different 50% random sample of your data you expect some variation in the trees produced</p>
+<p>Bootstrap sample goes a bit further in ensuring that the new sample is of the same size as the original by allowing some records to be selected multiple times</p>
+<p>In practice the different samples induce different trees</p>
+<p>BUT trees may not be all that different</p>
+</section>
+<section id="bagging" class="level1">
+<h1>Bagging</h1>
+<p>Bagging = bootstrap aggregation (Brieman 1996)</p>
+<p>Boostrap sample: create new training sets by random sampling the given one <span class="math inline">\(N' \le N\)</span> times with replacement</p>
+<p>Bootstrap aggregation: parallel combination of learners, independently trained on distinct bootstrap samples</p>
+<p>Final prediction is the mean prediction (regression) or class with maximum votes (classification)</p>
+<p>Using squared error loss, bagging alone decreases test error by lowering prediction variance, while leaving bias unchanged</p>
+<section id="example-1" class="level2">
+<h2 class="anchored" data-anchor-id="example-1">Example 1</h2>
+<p>Reduces variance – example 1</p>
+<p>Two categories of samples: blue, red</p>
+<p>Two predictors: x1 and x2</p>
+<p>Diagonal separation … hardest case for tree-based classifiers</p>
+<p>Single tree decision boundary in orange</p>
+<p>Bagged predictor decision boundary in red</p>
+<p><img src="images/clipboard-3048477637.png" class="img-fluid"></p>
+</section>
+<section id="example-2" class="level2">
+<h2 class="anchored" data-anchor-id="example-2">Example 2</h2>
+<p>Ellipsoid separation</p>
+<p>Two categories</p>
+<p>Two predictors</p>
+<p><img src="images/clipboard-1366615590.png" class="img-fluid"></p>
+</section>
+</section>
+<section id="random-forest-predictor-subsets" class="level1">
+<h1>Random Forest: Predictor Subsets</h1>
+<p>Overall, the additional randomness:</p>
+<ul>
+<li><p>Further reduces variance even on smaller sample set sizes, improving accuracy</p>
+<ul>
+<li>however, significantly lowering predictor set at each node might lower accuracy, particularly if there are few good predictors among many non-informative “predictors”</li>
+</ul></li>
+<li><p>Subset of predictors much faster to search than ALL predictors</p></li>
+</ul>
+</section>
+<section id="example---regression" class="level1">
+<h1>Example - Regression</h1>
+<p><img src="images/clipboard-4119511793.png" class="img-fluid"></p>
+<section id="load-necessary-libraries" class="level2">
+<h2 class="anchored" data-anchor-id="load-necessary-libraries">Load Necessary Libraries</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(randomForest) <span class="co"># random forests</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'randomForest' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>randomForest 4.7-1.2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Type rfNews() to see new features/changes/bug fixes.</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># essential</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'ggplot2' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'tibble' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'purrr' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'stringr' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.4     ✔ readr     2.1.5
+✔ forcats   1.0.0     ✔ stringr   1.5.1
+✔ ggplot2   3.5.2     ✔ tibble    3.2.1
+✔ lubridate 1.9.4     ✔ tidyr     1.3.1
+✔ purrr     1.0.4     </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::combine()  masks randomForest::combine()
+✖ dplyr::filter()   masks stats::filter()
+✖ dplyr::lag()      masks stats::lag()
+✖ ggplot2::margin() masks randomForest::margin()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS) <span class="co"># Boston dataset</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'MASS'
+
+The following object is masked from 'package:dplyr':
+
+    select</code></pre>
+</div>
+</div>
+</section>
+<section id="load-in-data" class="level2">
+<h2 class="anchored" data-anchor-id="load-in-data">Load in Data</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>boston_data <span class="ot">&lt;-</span> Boston</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(boston_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     crim zn indus chas   nox    rm  age    dis rad tax ptratio  black lstat
+1 0.00632 18  2.31    0 0.538 6.575 65.2 4.0900   1 296    15.3 396.90  4.98
+2 0.02731  0  7.07    0 0.469 6.421 78.9 4.9671   2 242    17.8 396.90  9.14
+3 0.02729  0  7.07    0 0.469 7.185 61.1 4.9671   2 242    17.8 392.83  4.03
+4 0.03237  0  2.18    0 0.458 6.998 45.8 6.0622   3 222    18.7 394.63  2.94
+5 0.06905  0  2.18    0 0.458 7.147 54.2 6.0622   3 222    18.7 396.90  5.33
+6 0.02985  0  2.18    0 0.458 6.430 58.7 6.0622   3 222    18.7 394.12  5.21
+  medv
+1 24.0
+2 21.6
+3 34.7
+4 33.4
+5 36.2
+6 28.7</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(boston_data)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>'data.frame':   506 obs. of  14 variables:
+ $ crim   : num  0.00632 0.02731 0.02729 0.03237 0.06905 ...
+ $ zn     : num  18 0 0 0 0 0 12.5 12.5 12.5 12.5 ...
+ $ indus  : num  2.31 7.07 7.07 2.18 2.18 2.18 7.87 7.87 7.87 7.87 ...
+ $ chas   : int  0 0 0 0 0 0 0 0 0 0 ...
+ $ nox    : num  0.538 0.469 0.469 0.458 0.458 0.458 0.524 0.524 0.524 0.524 ...
+ $ rm     : num  6.58 6.42 7.18 7 7.15 ...
+ $ age    : num  65.2 78.9 61.1 45.8 54.2 58.7 66.6 96.1 100 85.9 ...
+ $ dis    : num  4.09 4.97 4.97 6.06 6.06 ...
+ $ rad    : int  1 2 2 3 3 3 5 5 5 5 ...
+ $ tax    : num  296 242 242 222 222 222 311 311 311 311 ...
+ $ ptratio: num  15.3 17.8 17.8 18.7 18.7 18.7 15.2 15.2 15.2 15.2 ...
+ $ black  : num  397 397 393 395 397 ...
+ $ lstat  : num  4.98 9.14 4.03 2.94 5.33 ...
+ $ medv   : num  24 21.6 34.7 33.4 36.2 28.7 22.9 27.1 16.5 18.9 ...</code></pre>
+</div>
+</div>
+</section>
+<section id="splitting-into-5050-trainingtesting" class="level2">
+<h2 class="anchored" data-anchor-id="splitting-into-5050-trainingtesting">Splitting into 50/50 Training/Testing</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Split data into training and testing</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)  <span class="co"># for reproducibility</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>train_indices <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(boston_data), <span class="fu">nrow</span>(boston_data) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>boston_train_data <span class="ot">&lt;-</span> boston_data[train_indices, ]</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>boston_test_data <span class="ot">&lt;-</span> boston_data[<span class="sc">-</span>train_indices, ]</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>boston_test_medv <span class="ot">&lt;-</span> boston_test_data<span class="sc">$</span>medv  <span class="co"># outcome variable for testing</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Fit Random Forest model using Bagging (mtry = total number of predictors)</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>bagging_model <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  medv <span class="sc">~</span> .,</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> boston_train_data,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">mtry =</span> <span class="fu">ncol</span>(boston_data) <span class="sc">-</span> <span class="dv">1</span>,  <span class="co"># all predictors</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance =</span> <span class="cn">TRUE</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The argument mtry = 13 indicates that all 13 predictors should be considered for each split of the tree – in other words, that bagging should be done.</p>
+<p>How well does this bagged model perform on the test set?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>yhat_bagging <span class="ot">&lt;-</span> </span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  bagging_model,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> boston_test_data</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(yhat_bagging, boston_test_medv) ; <span class="fu">abline</span>(<span class="dv">0</span>,<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="random_forests_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>((yhat_bagging <span class="sc">-</span> boston_test_medv)<span class="sc">^</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 23.4579</code></pre>
+</div>
+</div>
+<p>The test set MSE associated with the bagged reggresion tree is 23.46, about two-thirds of that obtained using an optimally-pruned single tree.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">varImpPlot</span>(bagging_model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="random_forests_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Growing a random forest proceeds in exactly the same way as baggin that was shown prior, except that we use a smaller value of the mtry argument. mtry=p is bagging and is a special case of RF.</p>
+<p>By default, randomForest() uses <span class="math inline">\(p/3\)</span> variables when building a random forest of regression trees, and <span class="math inline">\(\sqrt{p}\)</span> variables when building a random forest of classification trees.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>random_forest_boston <span class="ot">&lt;-</span> </span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">randomForest</span>(medv<span class="sc">~</span>.,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> boston_data,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>               <span class="at">subset =</span> train_indices,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">mtry =</span> <span class="dv">6</span>,</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>               <span class="at">ntree =</span> <span class="dv">1000</span>,</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">importance =</span> T</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>yhat_random_forest <span class="ot">&lt;-</span> </span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">predict</span>(</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    random_forest_boston, <span class="at">newdata =</span> boston_test_data</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>((yhat_random_forest <span class="sc">-</span> boston_test_medv)<span class="sc">^</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 19.37603</code></pre>
+</div>
+</div>
+<p>A smaller MSE means random forest improves over bagging</p>
+<p>Note: shown example for RF with regression trees…works just the same for classification trees (and can also use confusionMatrix to obtain accuracy metrics).</p>
+</section>
+</section>
+<section id="example---classification" class="level1">
+<h1>Example - Classification</h1>
+<p>Need the titanic package in R</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(titanic)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'titanic' was built under R version 4.4.3</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Titanic Dataset</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># titanic_train</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>First split data into training and testing datasets</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> </span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nrow</span>(titanic_train)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>n_train <span class="ot">&lt;-</span> </span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="fl">0.8</span><span class="sc">*</span>n)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>train_indices <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n,n_train)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>titanic_train_data <span class="ot">&lt;-</span> </span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>  titanic_train[train_indices,]</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>titanic_test_data <span class="ot">&lt;-</span> </span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  titanic_train[<span class="sc">-</span>train_indices,]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>We don’t want all the variables in the model, so include only some in the formula statement</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">14</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.factor</span>(Survived)<span class="sc">~</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    Pclass <span class="sc">+</span> Sex <span class="sc">+</span> Age <span class="sc">+</span> SibSp <span class="sc">+</span> Parch <span class="sc">+</span> Fare <span class="sc">+</span> Embarked,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data=</span>titanic_train_data,</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.action =</span> na.omit</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+ randomForest(formula = as.factor(Survived) ~ Pclass + Sex + Age +      SibSp + Parch + Fare + Embarked, data = titanic_train_data,      na.action = na.omit) 
+               Type of random forest: classification
+                     Number of trees: 500
+No. of variables tried at each split: 2
+
+        OOB estimate of  error rate: 18.58%
+Confusion matrix:
+    0   1 class.error
+0 295  40   0.1194030
+1  65 165   0.2826087</code></pre>
+</div>
+</div>
+<p>The one that is most interesting is the OOB estimate of error rate.</p>
+<p>OOB stands for out of bag error; so similar to a bagged tree, what that means is that when you are taking samples of data to train each version of the model, you will have some data that is left out.</p>
+<p>For that left out data or as we call it out of bag data, the model produces predictions for it and compares it to its actuals giving us the error rate you see above.</p>
+<p>The way the error is calculated above is by taking the misclassified count and identifying what portion of the total class it accounted for.</p>
+<p>For example, we predicted 87 + 193 as 1 or likely to survive.</p>
+<p>The 31% error rate is calculated by dividing what we got wrong, 87, by what was predicted, 87 + 193.</p>
+</section>
+<section id="example---prediction" class="level1">
+<h1>Example - Prediction</h1>
+<p>Need caret package</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(caret)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'caret' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: lattice</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'lattice' was built under R version 4.4.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'caret'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:purrr':
+
+    lift</code></pre>
+</div>
+</div>
+<p>Some data cleaning</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>titanic_test_data<span class="sc">$</span>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, titanic_test_data)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>titanic_test_data<span class="sc">$</span>pred <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  titanic_test_data<span class="sc">$</span>pred</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>titanic_test_data<span class="sc">$</span>Survived <span class="ot">&lt;-</span> </span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.factor</span>(</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>    titanic_test_data<span class="sc">$</span>Survived</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Confusion Matrix</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confusionMatrix</span>(titanic_test_data<span class="sc">$</span>pred,</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>                titanic_test_data<span class="sc">$</span>Survived)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confusion Matrix and Statistics
+
+          Reference
+Prediction  0  1
+         0 81 17
+         1  8 43
+                                          
+               Accuracy : 0.8322          
+                 95% CI : (0.7624, 0.8884)
+    No Information Rate : 0.5973          
+    P-Value [Acc &gt; NIR] : 5.433e-10       
+                                          
+                  Kappa : 0.6425          
+                                          
+ Mcnemar's Test P-Value : 0.1096          
+                                          
+            Sensitivity : 0.9101          
+            Specificity : 0.7167          
+         Pos Pred Value : 0.8265          
+         Neg Pred Value : 0.8431          
+             Prevalence : 0.5973          
+         Detection Rate : 0.5436          
+   Detection Prevalence : 0.6577          
+      Balanced Accuracy : 0.8134          
+                                          
+       'Positive' Class : 0               
+                                          </code></pre>
+</div>
+</div>
+<p>This function shows you a table of how predictions and actuals lined up. So the diagonal cells where the prediction and reference are the same represents what we got correct.</p>
+</section>
+<section id="exercise" class="level1">
+<h1>Exercise</h1>
+<p>Use opioid dataset to predict Opioid Use using random forest methods</p>
+<section id="load-in-data-and-some-cleaning" class="level2">
+<h2 class="anchored" data-anchor-id="load-in-data-and-some-cleaning">Load in Data and Some Cleaning</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'readxl' was built under R version 4.4.3</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>opioid_data <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"C:/Users/jesus/Downloads/UTMB/Lectures/R Files/MARS/opioid.xlsx"</span>)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>opioid_data <span class="ot">&lt;-</span> </span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  opioid_data <span class="sc">%&gt;%</span> </span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">str_replace_all</span>(<span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span>, <span class="st">'No'</span>, <span class="st">'0'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">str_replace_all</span>(<span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span>, <span class="st">'Yes'</span>, <span class="st">'1'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">as.factor</span>(<span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">str_replace_all</span>(sex, <span class="st">'Female'</span>, <span class="st">'0'</span>)) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">str_replace_all</span>(sex, <span class="st">'Male'</span>, <span class="st">'1'</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">as.factor</span>(sex)) <span class="sc">%&gt;%</span> </span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Collapsed.Race =</span> <span class="fu">as.factor</span>(Collapsed.Race))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="splitting-into-5050-trainingtesting-1" class="level2">
+<h2 class="anchored" data-anchor-id="splitting-into-5050-trainingtesting-1">Splitting into 50/50 Training/Testing</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>) </span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>train_indices <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(opioid_data), <span class="fu">nrow</span>(opioid_data) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>opioid_train_data <span class="ot">&lt;-</span> opioid_data[train_indices, ]</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>opioid_test_data <span class="ot">&lt;-</span> opioid_data[<span class="sc">-</span>train_indices, ]</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>opioid_test_outcome_only <span class="ot">&lt;-</span> opioid_test_data<span class="sc">$</span><span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span>  <span class="co"># outcome variable for testing</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="random-forest-modeling" class="level2">
+<h2 class="anchored" data-anchor-id="random-forest-modeling">Random Forest Modeling</h2>
+<p>I think because the response variable Opioid Use is binary, we’ll use the Classification method similar to the Titanic Example from before</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span><span class="sc">~</span>.,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data=</span>opioid_train_data[,<span class="sc">-</span><span class="dv">1</span>],</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.action =</span> na.omit</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+ randomForest(formula = `Opioid Use` ~ ., data = opioid_train_data[,      -1], na.action = na.omit) 
+               Type of random forest: classification
+                     Number of trees: 500
+No. of variables tried at each split: 8
+
+        OOB estimate of  error rate: 35.29%
+Confusion matrix:
+   0  1 class.error
+0 11 12   0.5217391
+1  6 22   0.2142857</code></pre>
+</div>
+</div>
+<p>Variable Importance</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>varImp <span class="ot">&lt;-</span> <span class="fu">importance</span>(model)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>top5 <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">sort</span>(varImp[,<span class="st">"MeanDecreaseGini"</span>], <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">5</span>)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(top5)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      ant_orient_effect           FearEffect.RT egng_medianrt_hits_hc.y 
+              2.3041847               1.3667507               1.2633391 
+stopsig_expressionsmiss egng_medianrt_hits_ch.y 
+              0.6898292               0.6744591 </code></pre>
+</div>
+</div>
+<p>Plot of Variable Importance</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">varImpPlot</span>(model)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="random_forests_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="model-we-made-together-in-class" class="level2">
+<h2 class="anchored" data-anchor-id="model-we-made-together-in-class">Model We Made Together in Class</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>model_in_class <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span> <span class="sc">~</span> .,</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> opioid_train_data[,<span class="sc">-</span><span class="dv">1</span>],</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ntree =</span> <span class="dv">1000</span>,</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.action =</span> na.omit</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>model_in_class</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+ randomForest(formula = `Opioid Use` ~ ., data = opioid_train_data[,      -1], ntree = 1000, importance = TRUE, na.action = na.omit) 
+               Type of random forest: classification
+                     Number of trees: 1000
+No. of variables tried at each split: 8
+
+        OOB estimate of  error rate: 37.25%
+Confusion matrix:
+   0  1 class.error
+0 10 13   0.5652174
+1  6 22   0.2142857</code></pre>
+</div>
+</div>
+<p>Variable Importance</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>varImp <span class="ot">&lt;-</span> <span class="fu">importance</span>(model_in_class)</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>top5 <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">sort</span>(varImp[,<span class="st">"MeanDecreaseGini"</span>], <span class="at">decreasing =</span> <span class="cn">TRUE</span>), <span class="dv">5</span>)</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(top5)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  ant_orient_effect                       FearEffect.RT 
+                          2.2748225                           1.2350384 
+            egng_medianrt_hits_hc.y maia_expressionsattentionregulation 
+                          1.1823959                           0.6281382 
+            stopsig_expressionsmiss 
+                          0.6218546 </code></pre>
+</div>
+</div>
+<p>Variable Importance Plot</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">varImpPlot</span>(model_in_class)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="random_forests_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="576"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>What is the variable importance of the resultant modeling? What are the top 5 most important variables?</p>
+<p>What is the prediction accuracy?</p>
+<p>Confusion Matrix Shenanigans</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>opioid_test_data<span class="sc">$</span>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model_in_class, opioid_test_data)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>opioid_test_data<span class="sc">$</span>pred <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  opioid_test_data<span class="sc">$</span>pred</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The confusion matrix</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confusionMatrix</span>(opioid_test_data<span class="sc">$</span>pred,</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>                opioid_test_data<span class="sc">$</span><span class="st">`</span><span class="at">Opioid Use</span><span class="st">`</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Confusion Matrix and Statistics
+
+          Reference
+Prediction  0  1
+         0 11  7
+         1 13 20
+                                          
+               Accuracy : 0.6078          
+                 95% CI : (0.4611, 0.7416)
+    No Information Rate : 0.5294          
+    P-Value [Acc &gt; NIR] : 0.1631          
+                                          
+                  Kappa : 0.2019          
+                                          
+ Mcnemar's Test P-Value : 0.2636          
+                                          
+            Sensitivity : 0.4583          
+            Specificity : 0.7407          
+         Pos Pred Value : 0.6111          
+         Neg Pred Value : 0.6061          
+             Prevalence : 0.4706          
+         Detection Rate : 0.2157          
+   Detection Prevalence : 0.3529          
+      Balanced Accuracy : 0.5995          
+                                          
+       'Positive' Class : 0               
+                                          </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="random-forest-vs-boosting" class="level1">
+<h1>Random Forest vs Boosting</h1>
+<p>Main similarities:</p>
+<ul>
+<li><p>Both derive many benefits from ensembling, with few disadvantages</p></li>
+<li><p>Both can be applied to ensembling decision trees</p></li>
+</ul>
+<p>Main differences:</p>
+<ul>
+<li><p>Boosting performs an exhaustive search for best predictor to split on; RF searches only a small subset</p></li>
+<li><p>Boosting grows trees in series, with later trees dependent on the results of previous trees; RF grows trees in parallel independently of one another</p></li>
+</ul>
+<section id="which-one-to-use-and-when" class="level2">
+<h2 class="anchored" data-anchor-id="which-one-to-use-and-when">Which one to use and when…</h2>
+<p>Random Forest has about the same accuracy as boosting for classification. For continuous response, boosting appears to outperform Random Forest</p>
+<p>Boosting may be more difficult to model and requires more attention to parameter pruning than RF</p>
+<p>On very large training sets, boosting can become slow with many predictors, while RF which selects only a subset of predictors for each split, can handle significantly larger problems before slowing</p>
+<p>RF will not overfit the data. Boosting can overfit (though means can be implemented to lower the risk of it)</p>
+<p>If parallel hardware is available, RF embarrassingly parallel without the need for shared memory as all trees are independent</p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

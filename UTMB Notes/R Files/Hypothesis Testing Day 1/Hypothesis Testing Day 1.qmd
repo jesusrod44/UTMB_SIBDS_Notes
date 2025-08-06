@@ -1,0 +1,139 @@
+---
+title: "Hypothesis Testing Day 1"
+Author: 'Jesus Rodriguez'
+format: html
+---
+
+# Load Necessary Libraries 
+
+```{r, output = F, warning = F, message = F}
+library(tidyverse) 
+```
+
+# Age Height Weight Data 
+
+Loading in Data
+
+```{r, output = F, warning = F, message = F}
+age_height_weight_data <- read_csv('Data/age height weight data.csv')
+```
+
+Making a QQplot
+
+```{r}
+qqnorm(age_height_weight_data$Height)
+qqline(age_height_weight_data$Height)
+```
+# Question 6
+
+Loading in the Data
+
+```{r}
+question_6a_data <- read_csv("Data/Question 6a.csv")
+question_6b_data <- read_csv("Data/Question 6b.csv")
+```
+
+## 6a QQplot
+
+```{r}
+qqnorm(question_6a_data$x)
+qqline(question_6a_data$x)
+```
+The QQplot above shows that there is some normality in distribution of the data. Although the tails are not as close to the line as the bulk of the center, this is still acceptable for normal data. 
+
+```{r, message = F, warning = F}
+question_6a_data %>% 
+    ggplot(aes(x= x)) + geom_histogram()
+```
+
+## 6b QQplot
+
+```{r}
+qqnorm(question_6b_data$x)
+qqline(question_6b_data$x)
+```
+This data is not very normal, it is very right skewed. The tails strive off too for from the normal line that it prevents the data from having a normal distribution, despite there still being a lot of points on the line in the center. 
+
+```{r, message = F, warning = F}
+question_6b_data %>% 
+    ggplot(aes(x= x)) + geom_histogram()
+```
+
+# Two Sample t-test exercises
+
+## Exercise 1 
+
+Loading in the data
+
+```{r}
+alt_data <- read_csv('Data/alt_data.csv')
+```
+
+## QQplots
+
+Is the data normally distributed? 
+
+### Stage 0 ALT 1
+
+```{r}
+qqnorm(alt_data$Stage_0_ALT_1)
+qqline(alt_data$Stage_0_ALT_1)
+```
+
+### Stage 0 ALT 2
+
+```{r}
+qqnorm(alt_data$Stage_0_ALT_2)
+qqline(alt_data$Stage_0_ALT_2)
+```
+### Stage 4 ALT 1
+
+```{r}
+qqnorm(alt_data$Stage_4_ALT_1)
+qqline(alt_data$Stage_4_ALT_1)
+```
+
+
+### Stage 4 ALT 2
+
+```{r}
+qqnorm(alt_data$Stage_4_ALT_2)
+qqline(alt_data$Stage_4_ALT_2)
+```
+Yes the data here is normally distributed based on the QQplots. 
+
+## Is the Hypothesis Reasonable?
+
+Hypothesis : 
+-   Patients with late stage disease (stage 4) have different ALT levels than patients with early stage disease (stage 0).
+$$ H_o : \mu_1 = \mu_2  \\ H_a: \mu_1 = \mu_2 $$
+
+### Histograms (not really needed I think)
+
+Stage 0 vs Stage 4 ALT 1
+
+```{r}
+alt_data %>% 
+  ggplot(aes(x = Stage_0_ALT_1)) + 
+  geom_histogram(binwidth = 0.5)
+alt_data %>% 
+  ggplot(aes(x = Stage_4_ALT_1)) + 
+  geom_histogram(binwidth = 0.5)
+```
+
+### F-Test 
+
+```{r}
+var.test(alt_data$Stage_0_ALT_1, alt_data$Stage_4_ALT_1)
+
+```
+
+The F test suggests that variances are the same for both groups
+
+### T-Test
+
+This is a two sided test because we just want to see if ALT levels are different for Stage 0 and Stage 4
+
+```{r}
+t.test(alt_data$Stage_0_ALT_1, alt_data$Stage_4_ALT_1,var.equal=TRUE, alternative = 'two.sided')
+```

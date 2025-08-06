@@ -1,0 +1,64 @@
+---
+title: "MARS"
+author: "Jesus Rodriguez"
+format: html
+---
+
+
+
+```{r}
+library(earth)
+library(tidyverse)
+```
+
+```{r}
+mars <- earth(O3~., data =ozone1)
+mars
+plot(mars)
+```
+
+```{r}
+evimp(mars)
+```
+
+
+# Opiod Example 
+
+```{r}
+library(readxl)
+opioid_data <- read_excel("C:/Users/jesus/Downloads/UTMB/Lectures/R Files/MARS/opioid.xlsx")
+str(opioid_data)
+```
+
+
+Data Cleaning
+
+```{r}
+opioid_data <- 
+  opioid_data %>% 
+  mutate(`Opioid Use` = str_replace_all(`Opioid Use`, 'No', '0')) %>% 
+  mutate(`Opioid Use` = str_replace_all(`Opioid Use`, 'Yes', '1')) %>% 
+  mutate(`Opioid Use` = as.factor(`Opioid Use`))
+```
+
+
+Mars Model 
+
+```{r}
+mars_opioid_model <- 
+  earth(`Opioid Use` ~ ., data = opioid_data)
+mars_opioid_model
+plot(mars_opioid_model)
+```
+
+```{r}
+evimp(mars_opioid_model)
+```
+
+```{r}
+plotmo(mars_opioid_model)
+```
+```{r}
+summary(mars_opioid_model)
+```
+

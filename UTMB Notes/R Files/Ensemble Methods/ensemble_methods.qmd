@@ -1,0 +1,85 @@
+---
+title: "Ensemble Methods"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# What is ensembling
+
+A technique of combining two or more algorithms of similar or dissimilar types called base learners. This is done to make a more robust system which incorporates the predictions from all the base learners. It can be understood as conference room meeting between multiple traders to make a decision on whether the price of a stock will go up or not.
+
+Since all of them have a different understanding of the stock market and thus a different mapping function from he problem statement to the desired outcome. Therefore, they are supposed to make varied prediction on the stock based on their own understanding of the market.
+
+Now we can take all of these predictions into account while making the final decision. This will make out final decision more robust, accurate and less likely to be biased. The final decision would have been opposite if one of these traders would have made this decision alone.
+
+You can consider another example of a candidate going through multiple rounds of job interviews. The final decision of candidate's ability is generally taken based on the feedback of all the interviewers. Although a single interview might not be able to test the candidate for each required skill and trait, but the combined feedback of multiple interviewers usually helps in better assessment of the candidate.
+
+## 5th Grader Ensembling Example
+
+Imagine you’re trying to make a really important decision — like guessing if the price of a toy will go up or down next week.
+
+Instead of asking just one person, you ask a bunch of smart friends. Each friend looks at the problem a little differently. One checks prices online, another watches TV ads, and someone else looks at how popular the toy is at school. They all give you their guesses.
+
+Then, you take all their answers and use them to make one final, smarter guess. This way, you're not just depending on one person who might be wrong — you're using everyone’s ideas to make a better decision.
+
+That’s what ensembling is in machine learning. It means using a group of models (called base learners) to work together and make a final decision. Like a team!
+
+# Types of Ensembling
+
+Some of the basic concepts which you should be aware of before we go into further detail are:
+
+-   Averaging:
+
+    -   It's defined as taking the average of the predictions from models in case of regression problem or while predicting probabilities for the classification problem
+
+-   Majority Vote:
+
+    -   Taking the prediction with maximum vote / recommendation from multiple models predictions while predicting the outcomes of a classification problem
+
+-   Weighted average:
+
+    -   In this, different weights are applied to predictions from multiple models then taking the average which means giving high or low important to specific model output
+
+# Ensembling Techniques
+
+Practically speaking, there can be a countless number of ways in which you can ensemble different models But these are some techniques that are mostly used:
+
+-   Bagging:
+
+    -   Also referred to as bootstrap aggregation
+
+-   Boosting
+
+    -   A sequential technique in which the first algorithm is trained on the entire dataset and the subsequent algorithms are build by fitting the residual of the first algorithm, thus giving higher weight to those observations that were poorly predicted by the previous model. It relies on creating a series of weak learners each of which might not be good for the entire dataset but is good for some part of the dataset. Thus, each model actually boosts the performance of the ensemble.
+
+It's really important to note that boosting is focused on reducing the bias. This makes the boosting algorithms prone to overfitting. Thus, parameter tuning becomes a crucial part of boosting algorithms to make them avoid overfitting.
+
+## 5th Grader Explanation
+
+### How Do We Combine Models? (Ensembling Techniques)
+
+There are many ways to combine models (like a team of smart friends), but here are two popular ones:
+
+### 1. **Bagging** (short for *Bootstrap Aggregating*)
+
+Think of bagging like asking a group of friends to each try solving the same puzzle, but each friend gets a slightly different version of the puzzle. Then you look at all their answers and combine them to get a smarter solution.
+
+This helps make sure the final answer isn’t too noisy or jumpy, and it keeps things steady.
+
+### 2. **Boosting**
+
+Boosting is like building a learning team one by one:
+
+-   First, you ask one friend to solve the problem.
+
+-   Then, you see where they made mistakes.
+
+-   Next, you bring in another friend who focuses on fixing just those mistakes.
+
+-   Then another friend comes in to fix whatever is still wrong.
+
+-   And so on!
+
+Each new friend (or model) tries to help out where the last one struggled. That’s why it’s called *boosting* — because each helper boosts the team’s total smarts!
+
+But there's a catch: boosting can sometimes try *too hard* to get everything perfect, even the tricky stuff. This can lead to overfitting — like memorizing answers instead of learning them. That’s why we need to be careful and make sure the model doesn’t get too obsessed with every little detail.

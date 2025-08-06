@@ -1,0 +1,171 @@
+---
+title: "LR Handout"
+author: "Jesus Rodriguez"
+format: html
+---
+# Load Necessary Libraries
+
+```{r}
+library(tidyverse)
+library(psych)
+library(Hmisc)
+```
+
+# Loading in Data
+
+```{r}
+house_data <- read_csv('house_price.csv')
+```
+# Data Cleaning 
+
+## Choosing only the columns I am interested in 
+```{r}
+house_data <- house_data %>% 
+  select('SalePrice','YearBuilt','GrLivArea','OverallQual') %>% 
+  as_tibble()
+```
+
+
+## Checking Structure
+```{r}
+str(house_data)
+```
+## Generating Descriptive Statistics
+```{r}
+# describe(house_data)
+# summary(house_data)
+# table(house_data$OverallQual)
+```
+
+# Visualize the relationship between SalesPrice and other variables
+
+```{r}
+pairs.panels(house_data[,c("YearBuilt",
+                           'GrLivArea',
+                           'OverallQual',
+                           'SalePrice')],
+             method = "pearson", # correlation method
+             hist.col = "skyblue",
+             density = TRUE,  # show density plots
+             ellipses = TRUE # show correlation ellipses
+)
+
+
+```
+General Living Area and Overall Quality seem to be the most linearly correlated with Sales Price.
+
+# Filtering Outliers
+
+```{r}
+no_outliers_house_data <- house_data %>% 
+  filter(GrLivArea<=4000)
+```
+
+# Scatter Plots
+
+```{r}
+no_outliers_house_data %>% 
+  ggplot(aes(GrLivArea, SalePrice)) +
+  geom_point() +
+  geom_smooth(method = 'lm', se = F, color = 'skyblue')
+```
+
+
+# Fitting a Model
+
+```{r}
+model <- house_data %>% 
+  lm(SalePrice~log(YearBuilt)+GrLivArea+OverallQual, .)
+summary(model)
+
+no_outlier_model <- no_outliers_house_data %>% 
+  lm(SalePrice~log(YearBuilt)+GrLivArea+OverallQual, .) ; summary(no_outlier_model)
+```
+
+# Diagnostic Plots
+
+```{r} 
+# Checking for normality and heteroskedasticity assumptions
+# plot(resid(model))
+# plot(model, which =1)
+# qqnorm(resid(model))
+# qqline(resid(model))
+
+plot(no_outlier_model)
+```
+
+# Fitting a Model for Each Predictor
+
+## Sales Price
+
+```{r}
+
+sales_price_model <- house_data %>% 
+  lm(SalePrice~YearBuilt,.) ; summary(sales_price_model)
+
+```
+
+```{r}
+plot(sales_price_model)
+```
+
+## General Living Area
+
+```{r}
+gr_model <- house_data %>% 
+  lm(SalePrice~GrLivArea,.) ; summary(gr_model)
+
+```
+
+```{r}
+plot(gr_model) 
+```
+
+# Final Model ? 
+
+```{r}
+no_outlier_model <- no_outliers_house_data %>% 
+  lm(SalePrice~(YearBuilt^2)+GrLivArea+OverallQual, .) ; summary(no_outlier_model)
+``` 
+# LASSO
+
+```{r}
+library(glmnet)
+
+x_test
+```
+
+# Train and Test Shenanigans
+
+```{r}
+train <- read.csv("train.csv")
+test <- read.csv("test.csv")
+```
+
+```{r}
+no_outlier_train<- train %>% 
+  filter(GrLivArea<=4000)
+```
+
+```{r}
+no_outlier_model <- no_outlier_train %>% 
+  lm(SalePrice~YearBuilt^2+GrLivArea+OverallQual, .)
+summary(no_outlier_model)
+
+```
+## Prediction 
+
+```{r}
+test_predict <- predict(fit, newdata = test)
+
+submission <- data.frame(Id = test$Id, SalePrice = test_predict)
+```
+
+### Summarytools
+
+```{r}
+install.packages('summarytools')
+library(summarytools)
+
+```
+

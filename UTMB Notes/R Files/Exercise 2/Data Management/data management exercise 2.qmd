@@ -1,0 +1,224 @@
+---
+title: "Exercise 2  - 6/16/2025"
+author: "Jesus Rodriguez"
+format: html
+---
+
+# Load Necessary Libraries 
+
+```{r, warning=F, message=F, output = F}
+library(tidyverse)
+library(Hmisc)
+```
+
+# 2.1 Working with a single vector
+
+Recall Exercise on the first set of exercise. Read in the rainfall data once more. We now
+practice subsetting a vector.
+
+Loading in rainfall data
+
+```{r, output = F, warning = F, message = F}
+rainfall_data <- read_csv('Data/Rain.csv')
+head(rainfall_data)
+
+```
+
+## Take a subset of the rainfall data where rain is larger than 20.
+
+```{r}
+
+rainfall_data %>% 
+  filter(Rain > 20)
+
+```
+
+
+## What is the mean rainfall for days where the rainfall was at least 4?
+```{r}
+rainfall_data %>% 
+  filter(Rain >= 4) %>% 
+  summarise(mean_rainfall = mean(Rain))
+
+# Another way to get the answer
+mean(rainfall_data[rainfall_data$Rain>=4,]$Rain)
+
+
+```
+
+## Subset the vector where it is either exactly zero, or exactly 0.6.
+
+```{r}
+rainfall_data %>% 
+  filter(Rain == 0 | Rain == 0.6)
+```
+
+# 2.2 Alphabet Aerobics 2
+
+The 26 letters of the Roman alphabet are conveniently accessible in R via letters and
+LETTERS. These are not functions, but vectors that are always loaded.
+
+## What is the 18th letter of the alphabet?
+
+```{r}
+LETTERS[18]
+```
+The 18th letter of the alphabet is R. 
+
+## What is the last letter of the alphabet (don’t guess, write code)?
+
+```{r}
+max(LETTERS)
+```
+
+The last letter of the alphabet is Z.
+
+## Use ?sample to figure out how to sample with replacement. Generate a randomsubset of fifteen letters. Are any letters in the subset duplicated? 
+
+```{r}
+# randomly sampling with replacement and 
+# then sorting the sample alphabetically 
+set.seed(123)
+random_sample_of_letters <- sort(sample(LETTERS, 15, replace = TRUE))
+random_sample_of_letters
+# checking for duplicates
+anyDuplicated(random_sample_of_letters)
+unique(random_sample_of_letters[duplicated(random_sample_of_letters)])
+```
+There are some duplicates.
+
+# 2.3 Basic operations with the Cereal data
+
+For this exercise, we will use the Cereal data, see Section A.7 (p. 245) for a description of
+the dataset.
+
+## Read in the dataset, look at the first few rows with head and inspect the data types of the variables in the dataframe with str.
+
+Loading in the cereal data 
+
+```{r, output = F, warning = F, message = F}
+cereal_data <- read_csv('Data/Cereals.csv')
+head(cereal_data)
+
+str(cereal_data)
+
+```
+## Add a new variable to the dataset called ’totalcarb’, which is the sum of ’carbo’ and ’sugars’.
+
+```{r}
+cereal_data<- cereal_data %>% 
+  mutate(total_carb = carbo+sugars)
+```
+
+
+## How many cereals in the dataframe are ’hot’ cereals? Hint: take an appropriate subset of the data, and then count the number of observations in the subset.
+
+```{r}
+
+cereal_data %>% 
+  filter(`Cold or Hot` == 'H') %>% 
+  nrow()
+
+```
+There are 3 observations listed as 'hot' cereals.
+
+## How many unique manufacturers are included in the dataset? Hint: use length and unique.
+```{r}
+
+length(unique(cereal_data$Manufacturer))
+
+
+```
+There are 7 unique manufacturers included in the dataset.
+
+## Take a subset of the dataframe with only the Manufacturer ’K’ (Kellogg’s).
+
+```{r}
+cereal_data %>% 
+  filter(Manufacturer == 'K')
+```
+
+
+## Take a subset of the dataframe of all cereals that have less than 80 calories, AND have more than 20 units of vitamins.
+
+```{r}
+cereal_data %>% 
+  filter(calories < 80 & vitamins > 20)
+```
+
+
+## Take a subset of the dataframe containing cereals that contain at least 1 unit of sugar, and keep only the variables ’Cereal.name’, ’calories’ and ’vitamins’. Then inspect the first few rows of the dataframe with head.
+
+```{r}
+cereal_data %>% 
+  filter(sugars >= 1) %>% 
+  select(`Cereal name`,calories,vitamins) %>% 
+  head()
+```
+## For one of the above subsets, write a new CSV file to disk using write.csv
+
+```{r}
+# write.csv(cereal_data %>% 
+#   filter(calories < 80 & vitamins > 20),
+#   file = 'healthy_cereals.csv')
+```
+
+
+## Rename the column ’Manufacturer’ to ’Producer’.
+
+```{r}
+
+cereal_data %>% 
+  rename(Producer = Manufacturer)
+
+```
+
+# 2.4 A short dataset
+
+Read the following data into R (number of honeyeaters seen at the EucFACE site
+seen in a week). Give the resulting dataframe a reasonable name. Hint:there are at
+least two ways to read this dataset, or you can type it into Excel and save as a CSV
+file if you prefer
+
+Load in the data
+
+```{r, warning = F, message = F, output = F}
+
+honeyeater_data <- read_csv('Data/EucFACE.csv')
+head(honeyeater_data)
+
+```
+
+## Add a day number to the dataset you read in above (sunday=1, saturday=7). Recall the seq function.
+```{r}
+honeyeater_data <- honeyeater_data %>% 
+  mutate(
+    day_number = seq(Day)
+  )
+```
+
+## Delete the ’Day’ variable (to only keep the daynumber that you added above).
+
+```{r}
+honeyeater_data <- honeyeater_data %>% 
+  select(day_number, nrbirds)
+
+head(honeyeater_data)
+```
+
+
+## On which daynumber did you observe the most honeyeaters? 
+Hint: use which.max, in combination with indexing.
+
+```{r}
+honeyeater_data[which.max(honeyeater_data$nrbirds),]
+```
+On the 5th day, the most honeyeaters were observed
+
+## Sort the dataset by number of birds seen. Hint: use the order function to find the order of the number of birds, then use this vector to index the dataframe
+
+```{r}
+honeyeater_data %>% 
+  arrange(nrbirds)
+```
+

@@ -1,0 +1,355 @@
+---
+title: "Data Visualization Presentation"
+author: "Jesus Rodriguez - Thomas Duong"
+date: "2025-06-17"
+format: revealjs
+---
+
+# Introduction
+
+-   Breast cancer is the second most common cancer among women in the United States.
+-   Breast cancer is the second leading cause of cancer death among women in the United States.
+-   Breast cancer is a disease in which cells in the breast grow out of control.
+
+# Load Necessary Libraries
+
+```{r warning=FALSE, error= FALSE, output = F, message=F}
+library(tidyverse)
+library(Hmisc)
+library(readxl)
+```
+
+# Describe data
+
+-   The data set in file BREAST.DAT consists of 1200 women in the NHS.
+-   The women were ascertained in 1990 and were postmenopausal and free of any cancer as of 1990.
+-   The 1200 women were selected in such a way that 200 of the women were current postmenopausal hormone (PMH) users in 1990 and 1000 of the women had never used PMH as of 1990.
+-   The objective of the analysis was to relate breast cancer incidence from 1990 to 2000 to PMH use as of 1990.
+-   Fifty-three of the women developed breast cancer between 1990 and 2000.
+-   There are two versions of PMH (Postmenopausal Hormone therapy):
+-   
+    -   Estrogen only
+-   
+    -   Estrogen + Progesterone
+
+# Loading in Data
+
+```{r}
+breast_data <- read_excel("Data/BREAST.DAT.xls")
+head(breast_data)
+
+```
+
+## Checking for Suspicious Values
+
+```{r}
+describe(breast_data)
+
+colSums(is.na(breast_data))
+```
+
+There is no missing Data
+
+# Data Structure
+
+```{r}
+str(breast_data)
+```
+
+# Data Dictionary
+
+![](images/Screenshot 2025-06-17 103220.png)
+
+# Data Cleaning
+
+Making Categorical Variables as Factors
+
+```{r warning=FALSE}
+breast_data <- breast_data %>% 
+  mutate(case = as.factor(case), 
+         bbd = as.factor(bbd),
+         famhx = as.factor(famhx),
+         pmh = as.factor(pmh),
+         csmk = as.factor(csmk),
+         psmk = as.factor(psmk))
+
+breast_data$afb <-   str_replace(breast_data$afb, pattern = '98', replacement = 'none')
+
+```
+
+Case and BBD
+
+```{r}
+
+breast_data$case <- str_replace(breast_data$case, pattern ='0', replacement = "no breast cancer")
+breast_data$case <- str_replace(breast_data$case, pattern ='1', replacement = "yes breast cancer")
+
+breast_data$bbd <- str_replace(breast_data$bbd, pattern ='0', replacement = "no bbd")
+breast_data$bbd <- str_replace(breast_data$bbd, pattern ='1', replacement = "benign breast disease")
+```
+
+Past and Current Smokers
+
+```{r}
+
+# Past Smokers 
+breast_data$psmk <- str_replace(breast_data$psmk, pattern ='0', replacement = "never smoked in the past")
+breast_data$psmk <- str_replace(breast_data$psmk, pattern ='1', replacement = "has smoked in the past")
+
+# Current Smokers
+breast_data$csmk <- str_replace(breast_data$csmk, pattern ='0', replacement = "not smoking currently")
+breast_data$csmk <- str_replace(breast_data$csmk, pattern ='1', replacement = "currently a smoker")
+
+```
+
+# Plots - Data visualization
+
+# Categorical variable - Categorical variable
+
+# Case vs PMH
+
+```{r, echo = F}
+breast_data %>% 
+  ggplot(aes(x = pmh, fill = case)) + 
+  geom_bar(position = 'dodge') + 
+  labs(
+    title = 'Patients on or off Postmenopausal Horomonal Therapy',
+    subtitle = 'And Whether they are have Breast Cancer',
+    x = 'PMH (2 = Not a User, 3 = Currently Using)',
+    y = 'Count of Patients'
+  )
+
+```
+
+```{r, eval = F,output = F, message = F, warning = F}
+breast_data %>% 
+  ggplot(aes(x = pmh, fill = case)) + 
+  geom_bar(position = 'dodge') + 
+  labs(
+    title = 'Patients on or off Postmenopausal Horomonal Therapy',
+    subtitle = 'And Whether they are have Breast Cancer',
+    x = 'PMH (2 = Not a User, 3 = Currently Using)',
+    y = 'Count of Patients'
+  )
+
+```
+
+# Benign Breast Disease Cases Compared Against Past and Current Smokers
+
+```{r, warning=FALSE, message = F, output = F}
+
+smoker_mean_data <- breast_data %>% 
+  group_by(case,psmk,csmk) %>% 
+  summarise(count = n())
+
+smoker_mean_data$mean_count <- c(461 / ( 461 + 26),237 / (237 + 2),448 / (448 + 26),
+                                 26 / (461+26), 2 / (237 + 2), 26 / (448 + 26) )
+head(smoker_mean_data)
+
+```
+
+```{r, echo = F}
+smoker_mean_data %>% 
+  ggplot() + 
+  geom_col(aes(x =case, y = mean_count, fill = case)) + 
+  facet_grid(psmk ~ csmk) + 
+  labs(
+    title = 'Breast Cancer Cases Compared Against Past and Current Smokers',
+    y = 'Proportion',
+    x = 'Breast Cancer Diagnosis'
+  )
+
+```
+
+```{r, eval = F}
+smoker_mean_data %>% 
+  ggplot() + 
+  geom_col(aes(x =case, y = mean_count, fill = case)) + 
+  facet_grid(psmk ~ csmk) + 
+  labs(
+    title = 'Breast Cancer Cases Compared Against Past and Current Smokers',
+    y = 'Proportion',
+    x = 'Breast Cancer Diagnosis'
+  )
+
+```
+
+# Family History vs BBD (Categorical vs Categorical)
+
+```{r, echo = F}
+
+ggplot(breast_data, aes(x = famhx, fill = bbd)) +
+  geom_bar(position = "dodge") +
+  labs(x = "Family History (0 = No, 1 = Yes)",
+       y = "Count",
+       fill = "BBD",
+       title = "Family History of Breast Cancer",
+       subtitle = 'And Patients with or without BBD')
+```
+
+```{r, eval = F}
+
+ggplot(breast_data, aes(x = famhx, fill = bbd)) +
+  geom_bar(position = "dodge") +
+  labs(x = "Family History (0 = No, 1 = Yes)",
+       y = "Count",
+       fill = "BBD",
+       title = "Family History of Breast Cancer",
+       subtitle = 'And Patients with or without BBD')
+```
+# Categorical variable - Continuous variable
+
+## Duration of estrogen use vs breast cancer
+
+```{r, echo = F}
+ggplot(breast_data %>% filter(pmh == "3"),
+       aes(x = dur3, fill = case)) +
+  geom_histogram(binwidth = 6, position = "identity", alpha = 0.6) +
+  labs(title = "Estrogen Use Duration vs Breast Cancer (Current PMH Users)",
+       x = "Estrogen Use Duration (months)",
+       y = "Count of Women",
+       fill = "Cancer Status") 
+```
+
+```{r, eval = F}
+ggplot(breast_data %>% filter(pmh == "3"),
+       aes(x = dur3, fill = case)) +
+  geom_histogram(binwidth = 6, position = "identity", alpha = 0.6) +
+  labs(title = "Estrogen Use Duration vs Breast Cancer (Current PMH Users)",
+       x = "Estrogen Use Duration (months)",
+       y = "Count of Women",
+       fill = "Cancer Status") 
+```
+
+## Estrogen + Progesterone duration vs cancer
+
+```{r, echo = F}
+ggplot(breast_data %>% filter(pmh == "3"),
+       aes(x = dur4, fill = case)) +
+  geom_histogram(binwidth = 6, position = "identity", alpha = 0.6) +
+  labs(title = "E+P Use Duration vs Breast Cancer (Current PMH Users)",
+       x = "Estrogen + Progesterone Duration (months)",
+       y = "Count of Women",
+       fill = "Cancer Status") 
+```
+
+```{r, eval = F}
+ggplot(breast_data %>% filter(pmh == "3"),
+       aes(x = dur4, fill = case)) +
+  geom_histogram(binwidth = 6, position = "identity", alpha = 0.6) +
+  labs(title = "E+P Use Duration vs Breast Cancer (Current PMH Users)",
+       x = "Estrogen + Progesterone Duration (months)",
+       y = "Count of Women",
+       fill = "Cancer Status") 
+```
+
+
+
+# Relationship between Alcohol Consumption and Patients Benign or No Benign
+
+```{r, echo = F}
+
+breast_data %>% 
+  ggplot() + 
+  geom_col(aes(x = alcohol, y = bbd)) + 
+  labs(
+    title = "Relationship between Alcohol Consumption and Patients Benign or No Benign "
+  )
+
+alcohol_mean_data <- breast_data %>% 
+  group_by(bbd) %>% 
+  summarise(mean_alcohol = mean(alcohol),
+            count = n())
+```
+
+```{r, echo = F}
+alcohol_mean_data %>% 
+  ggplot(aes(x = factor(bbd), y = mean_alcohol)) + 
+  geom_col(aes(fill = bbd), show.legend = F) + 
+  geom_text(aes(label = round(mean_alcohol, 1)), vjust = -0.5) +
+  labs(
+    x = "Benign Breast Disease",
+    y = "Mean Alcohol Consumption (g/day)",
+    title = "Mean Alcohol Consumption by Benign Breast Disease Status"
+  )
+
+```
+
+```{r, eval = F}
+alcohol_mean_data %>% 
+  ggplot(aes(x = factor(bbd), y = mean_alcohol)) + 
+  geom_col(aes(fill = bbd), show.legend = F) + 
+  geom_text(aes(label = round(mean_alcohol, 1)), vjust = -0.5) +
+  labs(
+    x = "Benign Breast Disease",
+    y = "Mean Alcohol Consumption (g/day)",
+    title = "Mean Alcohol Consumption by Benign Breast Disease Status"
+  )
+
+```
+# Age vs Case Boxplot
+
+```{r, echo = F}
+breast_data %>% 
+  ggplot(aes(x = case, y =age, fill = case)) + 
+  geom_boxplot(show.legend = F) + 
+  labs(
+    title = "Boxplots of Patient's age Diagnosed with or without BD",
+    y = 'Age',
+    x = 'Breast Cancer Diagnosis'
+  )
+```
+
+```{r, eval = F}
+breast_data %>% 
+  ggplot(aes(x = case, y =age, fill = case)) + 
+  geom_boxplot(show.legend = F) + 
+  labs(
+    title = "Boxplots of Patient's age Diagnosed with or without BD",
+    y = 'Age',
+    x = 'Breast Cancer Diagnosis'
+  )
+```
+
+# Continuous variable - Continuous variable
+
+# Alcohol Consumed vs Age grouped by Case (continuous v continuous)
+
+```{r, echo = F, message = F, warning = F}
+
+breast_data %>% 
+  ggplot(aes(x = age, y = alcohol)) + 
+  geom_point(aes(color = case) )+ 
+  facet_wrap(~case) + 
+    labs(
+      title = 'Alcohol Consumed vs Age grouped by Breast Cancer',
+      y = 'Alcohol Consumption (g/day)',
+      x = 'Age (yrs)'
+    )
+
+```
+
+```{r, eval = F, message = F, warning = F}
+
+breast_data %>% 
+  ggplot(aes(x = age, y = alcohol)) + 
+  geom_point(aes(color = case) )+ 
+  facet_wrap(~case) + 
+    labs(
+      title = 'Alcohol Consumed vs Age grouped by Breast Cancer',
+      y = 'Alcohol Consumption (g/day)',
+      x = 'Age (yrs)'
+    )
+
+```
+# Conclusion
+
+-   Maybe the relationship between relationship between Postmenopausal Hormone Therapy and breast cancer.
+-   Increased risk to have breast cancer when combination estrogen and progesterone than only estrogen
+-   Future work: work more statistics tests
+
+# References
+
+“Breast Cancer Statistics.” Centers for Disease Control and Prevention, Centers for Disease Control and Prevention, www.cdc.gov/breast-cancer/statistics/index.html. Accessed 17 June 2025.
+
+Rice MS, Eliassen AH, Hankinson SE, Lenart EB, Willett WC, Tamimi RM. Breast Cancer Research in the Nurses' Health Studies: Exposures Across the Life Course. Am J Public Health. 2016 Sep;106(9):1592-8. doi: 10.2105/AJPH.2016.303325. Epub 2016 Jul 26. PMID: 27459456; PMCID: PMC4981804.
